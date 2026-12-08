@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="pop-sticker-game">
+  <title>MOS QUEST｜関数マスターへの道</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Aurora Style Tokens */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      --font-headline: 'Noto Sans JP', 'Instrument Sans', sans-serif;
+      --font-body: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.875rem;
+      --rounded-xl: 1.25rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.04em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+
+      /* 2. Glassmorphism & Ambient Aurora Layers */
+      --glass-bg: rgba(21, 32, 36, 0.72);
+      --glass-bg-elevated: rgba(28, 42, 48, 0.78);
+      --glass-bg-well: rgba(12, 18, 20, 0.72);
+      --glass-border: rgba(148, 168, 176, 0.18);
+      --glass-border-active: rgba(99, 199, 214, 0.45);
+      --glass-highlight: inset 0 1px 0 rgba(237, 243, 245, 0.08);
+      --glass-shadow: 0 16px 40px rgba(4, 8, 10, 0.45);
+      --ambient-glow-1: radial-gradient(circle at 15% 10%, rgba(99, 199, 214, 0.16) 0%, transparent 45%);
+      --ambient-glow-2: radial-gradient(circle at 85% 20%, rgba(135, 214, 155, 0.12) 0%, transparent 48%);
+      --ambient-glow-3: radial-gradient(circle at 50% 90%, rgba(99, 199, 214, 0.08) 0%, transparent 50%);
+      --grid-line: rgba(148, 168, 176, 0.05);
+
+      /* 3. Shared Tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool + Japanese readability) */
+      --display-size: clamp(1.85rem, 1.45rem + 1.5vw, 2.75rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 240ms;
+      --dur-long: 440ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Ambient Backdrop */
+    .app-shell {
+      min-height: 100vh;
+      position: relative;
+      background-image: var(--ambient-glow-1), var(--ambient-glow-2), var(--ambient-glow-3);
+      background-attachment: fixed;
+    }
+    .app-shell::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, var(--on-surface) 0%, transparent 85%);
+      z-index: 0;
+    }
+
+    .page-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus Rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+    }
+    .glass-subpanel {
+      background: var(--glass-bg-well);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    /* Typography Helpers */
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .lede {
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      margin: var(--space-sm) 0 0;
+      max-width: 62ch;
+    }
+    .mono-code {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .label-text {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 4px 18px var(--cyan-tint);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--glass-border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--on-surface);
+      border-color: var(--outline);
+      background: var(--surface-container);
+    }
+
+    /* View Switching */
+    .view-section {
+      display: none;
+      animation: viewEnter var(--dur-long) var(--ease-out) forwards;
+    }
+    .view-section.active {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Header */
+    .hero-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+      padding: var(--space-xl);
+      background: linear-gradient(135deg, var(--glass-bg-elevated) 0%, var(--glass-bg) 100%);
+    }
+    .hero-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .stat-tile {
+      background: var(--glass-bg-well);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stat-value {
+      font-family: var(--font-label);
+      font-size: 1.65rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .stat-value.accent { color: var(--primary); }
+    .stat-value.sage { color: var(--tertiary); }
+
+    /* Mode Selector Grid */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .mode-card {
+      background: var(--panel-gradient);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .mode-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--glass-border-active);
+    }
+    .mode-card.featured {
+      border-color: var(--glass-border-active);
+      background: linear-gradient(160deg, var(--primary-container) 0%, var(--surface-container) 75%);
+    }
+    .mode-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+    .pill-badge.cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: var(--glass-border-active);
+    }
+    .pill-badge.sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .pill-badge.amber {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+    .pill-badge.coral {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Category Pills inside Mode Card */
+    .cat-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .cat-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--glass-bg-well);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .cat-chip:hover {
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .cat-chip.selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* 26 Function Reference Matrix */
+    .ref-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 220px;
+      flex: 1 1 240px;
+      max-width: 340px;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .text-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--glass-bg-well);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    .text-input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--cyan-tint);
+    }
+
+    .ref-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .fn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: var(--space-sm);
+    }
+    .fn-chip-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--glass-bg-well);
+      border: var(--hairline);
+      cursor: pointer;
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .fn-chip-btn:hover {
+      border-color: var(--outline);
+      background: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+    .fn-chip-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .fn-name {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .mastery-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      flex-shrink: 0;
+      background: var(--data-context);
+    }
+    .mastery-dot.mastered {
+      background: var(--tertiary);
+      box-shadow: 0 0 8px var(--tertiary);
+    }
+    .mastery-dot.review {
+      background: var(--error);
+      box-shadow: 0 0 8px var(--error);
+    }
+
+    .fn-detail-card {
+      position: sticky;
+      top: var(--space-lg);
+      background: var(--glass-bg-well);
+      border: 1px solid var(--glass-border-active);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .syntax-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--primary);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Quiz Workspace */
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .quiz-progress-wrap {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--glass-bg-well);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--rounded-full);
+      background: linear-gradient(90deg, var(--primary) 0%, var(--tertiary) 100%);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Scenario & Mini Excel Preview */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .scenario-text {
+      font-size: 1.0625rem;
+      line-height: 1.7;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .excel-mock {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    .excel-mock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-high);
+      border-bottom: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .excel-table th, .excel-table td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: var(--hairline);
+      border-right: var(--hairline);
+      text-align: left;
+    }
+    .excel-table th {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 500;
+    }
+    .excel-table td.target-cell {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Option Cards */
+    .options-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .option-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 64px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      background: var(--glass-bg-elevated);
+      border: 1px solid var(--glass-border);
+      text-align: left;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .option-card:disabled {
+      cursor: default;
+    }
+    .option-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--rounded);
+      background: var(--glass-bg-well);
+      border: var(--hairline-strong);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .option-formula {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .option-status-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+    }
+
+    /* Answer Feedback Animations */
+    .option-card.correct {
+      border-color: var(--tertiary);
+      background: var(--sage-tint);
+      box-shadow: 0 0 24px var(--sage-tint);
+      animation: correctPop 420ms var(--ease-out);
+    }
+    .option-card.correct .option-key {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+    .option-card.wrong {
+      border-color: var(--error);
+      background: var(--error-tint);
+      animation: wrongShake 380ms var(--ease-in-out);
+    }
+    .option-card.wrong .option-key {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .option-card.dimmed {
+      opacity: 0.55;
+    }
+
+    @keyframes correctPop {
+      0% { transform: scale(0.98); }
+      45% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      85% { transform: translateX(3px); }
+    }
+
+    /* Explanation Card */
+    .explanation-card {
+      display: none;
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-well);
+      gap: var(--space-md);
+      animation: explainSlide var(--dur-long) var(--ease-out);
+    }
+    .explanation-card.visible {
+      display: grid;
+    }
+    .explanation-card.is-correct {
+      border-color: var(--tertiary);
+      box-shadow: inset 4px 0 0 var(--tertiary);
+    }
+    .explanation-card.is-wrong {
+      border-color: var(--error);
+      box-shadow: inset 4px 0 0 var(--error);
+    }
+    @keyframes explainSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Result Dashboard & Confetti */
+    .result-hero-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .result-hero {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .accuracy-ring-box {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      display: grid;
+      place-items: center;
+    }
+    .accuracy-ring-svg {
+      width: 196px;
+      height: 196px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: var(--surface-container-high);
+      stroke-width: 14;
+    }
+    .ring-progress {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 515.22;
+      stroke-dashoffset: 515.22;
+      transition: stroke-dashoffset 1200ms var(--ease-out), stroke 400ms var(--ease-out);
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .ring-pct {
+      font-family: var(--font-label);
+      font-size: 2.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--on-surface);
+    }
+    .score-counter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .big-score-num {
+      font-family: var(--font-label);
+      font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    /* Breakdown Bars */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .breakdown-item {
+      background: var(--glass-bg-well);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      transition: width 800ms var(--ease-out);
+    }
+    .bar-fill.high { background: var(--tertiary); }
+    .bar-fill.mid { background: var(--warning); }
+    .bar-fill.low { background: var(--error); }
+
+    /* Review List */
+    .review-item {
+      background: var(--glass-bg-well);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .review-item.correct-row { border-left: 3px solid var(--tertiary); }
+    .review-item.wrong-row { border-left: 3px solid var(--error); }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: var(--space-lg) 0 var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      border-top: var(--hairline);
+    }
+
+    /* Responsive Rules */
+    @media (max-width: 860px) {
+      .hero-header { grid-template-columns: minmax(0, 1fr); }
+      .ref-layout { grid-template-columns: minmax(0, 1fr); }
+      .fn-detail-card { position: static; }
+      .scenario-grid { grid-template-columns: minmax(0, 1fr); }
+      .result-hero { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+      .score-counter-row { justify-content: center; }
+      .actions-row { justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-md); }
+      .hero-header { padding: var(--space-lg); }
+      .glass-panel { padding: var(--space-md); }
+      .option-card { padding: var(--space-md); gap: var(--space-sm); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+
+    /* MOS QUEST — pop sticker game makeover */
+    :root {
+      color-scheme: light;
+      --background: #fff8ed;
+      --surface-container-low: #fffdf8;
+      --surface-container: #fff1d8;
+      --surface-container-high: #ffe5bd;
+      --on-surface: #25233a;
+      --on-surface-variant: #68647b;
+      --outline: #29263e;
+      --outline-variant: #d9cbb8;
+      --primary: #ff6b6b;
+      --on-primary: #ffffff;
+      --primary-container: #ffe0dc;
+      --on-primary-container: #6d2426;
+      --secondary: #4d9de0;
+      --tertiary: #42b883;
+      --error: #d94b62;
+      --data-1: #4d9de0;
+      --data-2: #42b883;
+      --data-3: #ffbd4a;
+      --data-4: #ff7f50;
+      --data-context: #8b88a0;
+      --font-headline: 'Noto Sans JP', sans-serif;
+      --font-body: 'Noto Sans JP', sans-serif;
+      --font-label: 'Noto Sans JP', sans-serif;
+      --rounded: 12px;
+      --rounded-lg: 18px;
+      --rounded-xl: 24px;
+      --panel-gradient: linear-gradient(145deg, #fffefb 0%, #fff1d8 100%);
+      --hairline: 2px solid #29263e;
+      --hairline-strong: 2px solid #29263e;
+    }
+    body {
+      background-color: var(--background) !important;
+      background-image: radial-gradient(#e8d8c4 1px, transparent 1px) !important;
+      background-size: 19px 19px !important;
+      color: var(--on-surface) !important;
+    }
+    .app-shell { max-width: 1180px; }
+    .page-grid { gap: 26px; }
+    .glass-panel, .stat-tile, .mode-card, .fn-detail-card, .breakdown-item,
+    .review-item, .explanation-card, .option-card, .glass-subpanel {
+      background: #fffefa !important;
+      border: 2px solid #29263e !important;
+      border-radius: 18px !important;
+      box-shadow: 5px 5px 0 #29263e !important;
+      backdrop-filter: none !important;
+    }
+    .hero-header {
+      position: relative;
+      background: linear-gradient(135deg, #fff0a8 0%, #ffd8d2 52%, #d9efff 100%) !important;
+      border: 3px solid #29263e !important;
+      border-radius: 28px !important;
+      box-shadow: 8px 8px 0 #29263e !important;
+      overflow: visible !important;
+    }
+    .hero-header::before {
+      content: '★ LEVEL UP!';
+      position: absolute; right: 24px; top: -17px;
+      background: #ffcf4a; color: #29263e;
+      border: 2px solid #29263e; border-radius: 999px;
+      padding: 7px 14px; font-weight: 900; font-size: 12px;
+      transform: rotate(5deg); box-shadow: 3px 3px 0 #29263e;
+    }
+    .hero-title { color: #25233a !important; font-weight: 900 !important; letter-spacing: -.04em !important; }
+    .lede { color: #514c63 !important; line-height: 1.9 !important; }
+    .section-title { color: #25233a !important; font-weight: 900 !important; }
+    .stat-tile { background: #fffefa !important; }
+    .stat-value { color: #29263e !important; font-weight: 900 !important; }
+    .stat-value.accent { color: #f05b67 !important; }
+    .stat-value.sage { color: #249b70 !important; }
+    .mode-grid { gap: 18px !important; }
+    .mode-card { position: relative; transition: transform .18s ease, box-shadow .18s ease !important; }
+    .mode-card:hover, .option-card:hover {
+      transform: translate(-2px,-3px) rotate(-.4deg) !important;
+      box-shadow: 8px 8px 0 #29263e !important;
+    }
+    .mode-card.featured { background: #fff0a8 !important; }
+    .pill-badge, .cat-chip { border: 1.5px solid #29263e !important; font-weight: 800 !important; }
+    .pill-badge { background: #dff3ff !important; color: #234b70 !important; }
+    .pill-badge.cyan { background: #dff3ff !important; color: #234b70 !important; }
+    .pill-badge.sage { background: #dff8e9 !important; color: #176344 !important; }
+    .btn { border: 2px solid #29263e !important; border-radius: 999px !important; font-weight: 900 !important; box-shadow: 3px 3px 0 #29263e !important; transition: transform .15s ease, box-shadow .15s ease !important; }
+    .btn:hover { transform: translate(2px,2px) !important; box-shadow: 1px 1px 0 #29263e !important; }
+    .btn-primary { background: #ff6b6b !important; color: white !important; }
+    .btn-secondary { background: #78c5f5 !important; color: #20233b !important; }
+    .btn-ghost { background: #fff0a8 !important; color: #29263e !important; }
+    .cat-chip { background: #fffefa !important; color: #29263e !important; }
+    .cat-chip.selected { background: #ffdf8c !important; }
+    .quiz-topbar { background: #fffefa !important; border: 2px solid #29263e !important; border-radius: 16px !important; box-shadow: 4px 4px 0 #29263e !important; }
+    .progress-track, .bar-track { background: #eee5d8 !important; border: 1px solid #29263e !important; }
+    .progress-fill { background: linear-gradient(90deg, #4d9de0, #42b883) !important; }
+    .scenario-text { background: #fff4ce !important; border: 2px dashed #d39a27 !important; border-radius: 16px !important; color: #29263e !important; }
+    .option-card { color: #29263e !important; background: #fffefa !important; }
+    .option-card.correct { background: #e0f8e9 !important; border-color: #249b70 !important; }
+    .option-card.incorrect { background: #ffe4e4 !important; border-color: #d94b62 !important; }
+    .explanation-card { background: #eaf6ff !important; }
+    .result-hero { background: linear-gradient(135deg,#fff0a8,#ffd8d2) !important; border: 2px solid #29263e !important; border-radius: 22px !important; box-shadow: 6px 6px 0 #29263e !important; }
+    .fn-chip-btn { border: 1.5px solid #29263e !important; border-radius: 12px !important; background: #fffefa !important; }
+    .fn-chip-btn.active { background: #ffdf8c !important; }
+    .syntax-box, .mono-code { background: #28263d !important; color: #f8f5ed !important; border-radius: 12px !important; }
+    .site-footer { color: #68647b !important; border-color: #d9cbb8 !important; }
+    button, input, textarea { font-family: 'Noto Sans JP', sans-serif !important; }
+    @media (max-width: 640px) {
+      .hero-header::before { right: 12px; top: -14px; }
+      .glass-panel, .stat-tile, .mode-card { box-shadow: 3px 3px 0 #29263e !important; }
+    }
+
+  </style>
+
+  <style id="theme-overrides">
+    :root { color-scheme: light; }
+    body { --background:#fff8e9; --surface-container-low:#fffdf7; --surface-container:#ffffff; --surface-container-high:#fff0c9; --on-surface:#25233a; --on-surface-variant:#68647a; --outline:#25233a; --outline-variant:#ded8e8; --primary:#ffbf3f; --on-primary:#25233a; --primary-container:#ffe7a8; --on-primary-container:#25233a; --secondary:#ff7b91; --tertiary:#53c9a5; --error:#e85d75; --data-1:#4aa8e8; --data-2:#53c9a5; --data-3:#ffbf3f; --data-4:#ff7b91; --data-context:#8d89a0; --glass-bg:rgba(255,255,255,.92); --glass-bg-elevated:#fff; --glass-bg-well:#fffaf0; --glass-border:rgba(37,35,58,.18); --glass-border-active:rgba(255,123,145,.65); --glass-highlight:inset 0 1px 0 rgba(255,255,255,.9); --glass-shadow:5px 6px 0 rgba(37,35,58,.13); --ambient-glow-1:radial-gradient(circle at 12% 8%,rgba(255,191,63,.24),transparent 38%); --ambient-glow-2:radial-gradient(circle at 90% 16%,rgba(255,123,145,.18),transparent 40%); --ambient-glow-3:radial-gradient(circle at 50% 95%,rgba(83,201,165,.16),transparent 45%); --grid-line:rgba(37,35,58,.045); --rounded:.8rem; --rounded-lg:1.1rem; --rounded-xl:1.35rem; }
+    body { background:var(--background); }
+    .glass-panel,.stat-tile,.mode-card,.option-card,.fn-detail-card,.review-item,.breakdown-item { border:2px solid #29263f !important; box-shadow:4px 5px 0 rgba(41,38,63,.13) !important; }
+    .hero-title { letter-spacing:-.045em; }
+    .btn { border:2px solid #29263f !important; box-shadow:3px 4px 0 #29263f !important; font-weight:800; }
+    .btn:active { transform:translate(2px,2px); box-shadow:1px 2px 0 #29263f !important; }
+    .theme-switcher { position:fixed; z-index:1000; top:14px; right:16px; display:flex; gap:8px; padding:7px; border:1px solid rgba(40,38,63,.18); border-radius:999px; background:rgba(255,255,255,.88); box-shadow:0 5px 18px rgba(30,25,50,.12); backdrop-filter:blur(12px); }
+    .theme-dot { width:34px; height:34px; border:2px solid #29263f; border-radius:50%; cursor:pointer; display:grid; place-items:center; font-size:18px; font-weight:900; color:#29263f; transition:transform .16s ease,box-shadow .16s ease; }
+    .theme-dot:hover { transform:translateY(-3px) rotate(-7deg); box-shadow:0 4px 0 #29263f; }
+    .theme-dot[aria-pressed="true"] { outline:3px solid #29263f; outline-offset:2px; }
+    .theme-pop { background:linear-gradient(135deg,#ffcf56 0 48%,#ff8da3 49% 100%); }
+    .theme-bento { background:linear-gradient(135deg,#dce9ff 0 48%,#c9f1e5 49% 100%); }
+    body[data-theme="bento"] { color-scheme:light; --background:#f3f5f8; --surface-container-low:#f8f9fb; --surface-container:#fff; --surface-container-high:#e9edf4; --on-surface:#202b3c; --on-surface-variant:#68758a; --outline:#d8deea; --outline-variant:#e7ebf2; --primary:#5678df; --on-primary:#fff; --primary-container:#e2eaff; --on-primary-container:#29427f; --secondary:#7b8da9; --tertiary:#39a98a; --error:#d95c70; --data-1:#5678df; --data-2:#39a98a; --data-3:#e6aa48; --data-4:#df7e9b; --glass-bg:rgba(255,255,255,.96); --glass-bg-elevated:#fff; --glass-bg-well:#f6f8fc; --glass-border:rgba(39,57,88,.08); --glass-border-active:rgba(86,120,223,.4); --glass-highlight:inset 0 1px 0 #fff; --glass-shadow:0 10px 30px rgba(38,55,84,.07); --ambient-glow-1:radial-gradient(circle at 15% 5%,rgba(86,120,223,.10),transparent 40%); --ambient-glow-2:radial-gradient(circle at 90% 15%,rgba(57,169,138,.09),transparent 42%); --ambient-glow-3:none; --grid-line:transparent; --rounded:1rem; --rounded-lg:1.25rem; --rounded-xl:1.5rem; }
+    body[data-theme="bento"] .glass-panel, body[data-theme="bento"] .stat-tile, body[data-theme="bento"] .mode-card, body[data-theme="bento"] .option-card, body[data-theme="bento"] .fn-detail-card, body[data-theme="bento"] .review-item, body[data-theme="bento"] .breakdown-item { border:1px solid #e6eaf1 !important; box-shadow:0 8px 26px rgba(39,57,88,.06) !important; }
+    body[data-theme="bento"] .btn { border:1px solid #d8deea !important; box-shadow:0 3px 8px rgba(39,57,88,.10) !important; }
+    @media(max-width:640px) { .theme-switcher{top:8px;right:8px;gap:5px;padding:5px}.theme-dot{width:30px;height:30px}.hero-header{padding-top:58px !important} }
+    /* Theme-specific component treatments */
+    body[data-theme="pop"] { background-image:radial-gradient(#e8d8c4 1px,transparent 1px); background-size:19px 19px; }
+    body[data-theme="pop"] .glass-panel, body[data-theme="pop"] .stat-tile, body[data-theme="pop"] .mode-card, body[data-theme="pop"] .option-card, body[data-theme="pop"] .fn-detail-card, body[data-theme="pop"] .review-item, body[data-theme="pop"] .breakdown-item { border:2px solid #29263f !important; box-shadow:4px 5px 0 rgba(41,38,63,.15) !important; }
+    body[data-theme="bento"] { background-image:radial-gradient(#dfe5ee 1px,transparent 1px); background-size:24px 24px; }
+    body[data-theme="bento"] .hero-header { background:linear-gradient(135deg,#eaf0ff,#f2fbf7) !important; border:1px solid #e1e7f0 !important; box-shadow:0 14px 38px rgba(43,62,93,.08) !important; }
+    body[data-theme="bento"] .hero-header::before { content:'YOUR STUDY DASHBOARD'; background:#fff; color:#5678df; border:1px solid #e1e7f0; box-shadow:0 4px 12px rgba(43,62,93,.08); transform:none; letter-spacing:.06em; }
+    body[data-theme="bento"] .glass-panel, body[data-theme="bento"] .stat-tile, body[data-theme="bento"] .mode-card, body[data-theme="bento"] .option-card, body[data-theme="bento"] .fn-detail-card, body[data-theme="bento"] .review-item, body[data-theme="bento"] .breakdown-item { border:1px solid #e6eaf1 !important; border-radius:22px !important; box-shadow:0 8px 26px rgba(39,57,88,.06) !important; }
+    body[data-theme="bento"] .mode-card.featured { background:#edf2ff !important; }
+    body[data-theme="bento"] .btn { border:1px solid #d8deea !important; box-shadow:0 3px 8px rgba(39,57,88,.10) !important; }
+    body[data-theme="bento"] .scenario-text { background:#f4f7fc !important; border:1px solid #dce4f0 !important; color:#26354c !important; }
+
+  </style>
+
+</head>
+<body>
+  <div class="app-shell">
+  <div class="theme-switcher" role="group" aria-label="画面デザイン切り替え">
+    <button type="button" class="theme-dot theme-pop" data-theme-choice="pop" aria-label="ポップなステッカーデザイン" title="ポップなステッカー"><span aria-hidden="true">✦</span></button>
+    <button type="button" class="theme-dot theme-bento" data-theme-choice="bento" aria-label="おしゃれなアプリデザイン" title="おしゃれなアプリ"><span aria-hidden="true">▦</span></button>
+  </div>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <main class="page-grid">
+      <!-- ==================== VIEW 1: HOMEPAGE / START SCREEN ==================== -->
+      <section id="view-home" class="view-section active" aria-label="ホーム画面">
+        <header class="glass-panel hero-header">
+          <div>
+            <h1 class="hero-title">MOS Excel Expert<br>関数マスターへの道</h1>
+            <p class="lede">
+              関数を攻略して、Excelマスターを目指そう！全29テーマ・87パターンのクイズと26関数の図鑑で、似た関数の使い分けをゲーム感覚でマスターしよう。
+            </p>
+            <div class="actions-row" style="margin-top: var(--space-lg);">
+              <button type="button" class="btn btn-primary" onclick="startQuiz('all')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                全29問 フル演習を始める
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="startQuiz('quick')">
+                クイック10問に挑む
+              </button>
+              <button type="button" id="btn-retry-missed-home" class="btn btn-ghost" style="display: none;" onclick="startQuiz('missed')">
+                要復習のみ再演習 (<span id="missed-count-home">0</span>問)
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-stats-grid" aria-label="学習状況サマリー">
+            <div class="stat-tile">
+              <span class="label-text">習得済み関数</span>
+              <span class="stat-value sage" id="stat-mastered">0 / 26</span>
+              <span class="label-text" id="stat-mastered-sub">初回演習から記録されます</span>
+            </div>
+            <div class="stat-tile">
+              <span class="label-text">最高正答率</span>
+              <span class="stat-value accent" id="stat-best-acc">--%</span>
+              <span class="label-text" id="stat-sessions-sub">累計演習 0回</span>
+            </div>
+            <div class="stat-tile">
+              <span class="label-text">累計解答数</span>
+              <span class="stat-value" id="stat-total-answered">0問</span>
+              <span class="label-text">全87パターンから毎回抽選</span>
+            </div>
+            <div class="stat-tile">
+              <span class="label-text">出題範囲</span>
+              <span class="stat-value">26関数</span>
+              <span class="label-text">5カテゴリ完全対応</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Mode Selection Cards -->
+        <section aria-labelledby="heading-modes" class="glass-panel">
+          <div style="margin-bottom: var(--space-md);">
+            <h2 id="heading-modes" class="section-title">演習モードを選択</h2>
+            <p class="label-text" style="margin: var(--space-xs) 0 0;">目的に合わせて出題形式や分野を切り替えられます。</p>
+          </div>
+
+          <div class="mode-grid">
+            <article class="mode-card featured">
+              <div>
+                <div class="mode-meta">
+                  <span class="pill-badge cyan">おすすめ・本番対策</span>
+                  <span class="mono-code label-text">29問</span>
+                </div>
+                <h3 style="margin: var(--space-sm) 0 var(--space-xs); font-size: 1.15rem;">全29問 フル演習モード</h3>
+                <p class="label-text" style="margin: 0; line-height: 1.6;">
+                  検索・参照、論理、条件付き集計、日付・財務、動的配列の5分野すべてのシナリオを網羅。26関数を漏れなくチェックします。
+                </p>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="startQuiz('all')">全29問を開始</button>
+            </article>
+
+            <article class="mode-card">
+              <div>
+                <div class="mode-meta">
+                  <span class="pill-badge">スピード復習</span>
+                  <span class="mono-code label-text">10問</span>
+                </div>
+                <h3 style="margin: var(--space-sm) 0 var(--space-xs); font-size: 1.15rem;">クイック10問 ランダム</h3>
+                <p class="label-text" style="margin: 0; line-height: 1.6;">
+                  全29問からランダムに10問を抽出。スキマ時間での実力確認やウォームアップに最適です。
+                </p>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="startQuiz('quick')">10問ランダムを開始</button>
+            </article>
+
+            <article class="mode-card">
+              <div>
+                <div class="mode-meta">
+                  <span class="pill-badge">弱点克服</span>
+                  <span class="mono-code label-text" id="selected-cat-count">5問</span>
+                </div>
+                <h3 style="margin: var(--space-sm) 0 var(--space-xs); font-size: 1.15rem;">カテゴリ別 集中演習</h3>
+                <div class="cat-chip-row" style="margin-top: var(--space-sm);" role="group" aria-label="演習カテゴリ選択">
+                  <button type="button" class="cat-chip selected" data-cat="検索・参照" onclick="selectPracticeCategory('検索・参照', this)">検索・参照</button>
+                  <button type="button" class="cat-chip" data-cat="論理・分岐" onclick="selectPracticeCategory('論理・分岐', this)">論理・分岐</button>
+                  <button type="button" class="cat-chip" data-cat="条件付き集計" onclick="selectPracticeCategory('条件付き集計', this)">条件付き集計</button>
+                  <button type="button" class="cat-chip" data-cat="日付・財務" onclick="selectPracticeCategory('日付・財務', this)">日付・財務</button>
+                  <button type="button" class="cat-chip" data-cat="動的配列" onclick="selectPracticeCategory('動的配列', this)">動的配列</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="startQuiz('category')">選択カテゴリで開始</button>
+            </article>
+          </div>
+        </section>
+
+        <!-- 26 Function Mastery Matrix & Reference -->
+        <section aria-labelledby="heading-matrix" class="glass-panel">
+          <div class="ref-toolbar" style="margin-bottom: var(--space-md);">
+            <div>
+              <h2 id="heading-matrix" class="section-title">対象26関数 クイックリファレンス・習熟度</h2>
+              <p class="label-text" style="margin: var(--space-xs) 0 0;">緑ドット＝直近正解 / 赤ドット＝要復習 / 灰ドット＝未演習。関数をクリックすると構文を確認できます。</p>
+            </div>
+            <div class="field-group">
+              <label for="fn-search-input" class="field-label">関数名・キーワードで絞り込み</label>
+              <input id="fn-search-input" type="text" class="text-input" placeholder="例: XLOOKUP / 稼働日 / 条件" oninput="filterReferenceFunctions()">
+            </div>
+          </div>
+
+          <div class="cat-chip-row" style="margin-bottom: var(--space-md);" role="group" aria-label="リファレンスカテゴリ絞り込み">
+            <button type="button" class="cat-chip selected" onclick="setReferenceCategory('すべて', this)">すべて (26)</button>
+            <button type="button" class="cat-chip" onclick="setReferenceCategory('検索・参照', this)">検索・参照 (5)</button>
+            <button type="button" class="cat-chip" onclick="setReferenceCategory('論理・分岐', this)">論理・分岐 (6)</button>
+            <button type="button" class="cat-chip" onclick="setReferenceCategory('条件付き集計', this)">条件付き集計 (5)</button>
+            <button type="button" class="cat-chip" onclick="setReferenceCategory('日付・財務', this)">日付・財務 (6)</button>
+            <button type="button" class="cat-chip" onclick="setReferenceCategory('動的配列', this)">動的配列 (4)</button>
+          </div>
+
+          <div class="ref-layout">
+            <div id="fn-matrix-grid" class="fn-grid" aria-live="polite"></div>
+
+            <aside id="fn-detail-panel" class="fn-detail-card" aria-label="関数詳細パネル">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+                <span class="mono-code" id="detail-fn-name" style="font-size: 1.35rem; font-weight: 700; color: var(--on-surface);">XLOOKUP</span>
+                <span class="pill-badge cyan" id="detail-fn-cat">検索・参照</span>
+              </div>
+              <p id="detail-fn-summary" style="margin: 0; font-size: 0.95rem;"></p>
+              <div>
+                <div class="label-text" style="margin-bottom: var(--space-xs);">構文</div>
+                <div class="syntax-box" id="detail-fn-syntax"></div>
+              </div>
+              <div>
+                <div class="label-text" style="margin-bottom: var(--space-xs);">試験での比較ポイント</div>
+                <p id="detail-fn-tip" class="label-text" style="margin: 0; color: var(--on-surface-variant); line-height: 1.65;"></p>
+              </div>
+            </aside>
+          </div>
+
+          <div style="margin-top: var(--space-lg); display: flex; justify-content: flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="handleResetProgress(this)">学習記録をリセット</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW 2: INTERACTIVE QUIZ SECTION ==================== -->
+      <section id="view-quiz" class="view-section" aria-label="クイズ演習画面">
+        <div class="glass-panel quiz-progress-wrap">
+          <div class="quiz-topbar">
+            <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="button" class="btn btn-ghost" style="min-height: 44px; padding: var(--space-xs) var(--space-md);" onclick="handleExitQuiz(this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                トップへ戻る
+              </button>
+              <span class="pill-badge cyan" id="quiz-mode-label">全29問 フル演習</span>
+              <span class="pill-badge" id="quiz-cat-label">検索・参照</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+              <span class="mono-code label-text" id="quiz-live-score">正解: 0</span>
+              <span class="mono-code label-text" id="quiz-live-streak" style="color: var(--tertiary);">連続: 0</span>
+            </div>
+          </div>
+
+          <div class="progress-header">
+            <span class="mono-code" id="quiz-counter" style="font-size: 0.95rem; font-weight: 600;">問題 01 / 29</span>
+            <span class="mono-code label-text" id="quiz-progress-pct">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="quiz-progressbar">
+            <div class="progress-fill" id="quiz-progress-fill"></div>
+          </div>
+        </div>
+
+        <article class="glass-panel" style="display: grid; gap: var(--space-lg);">
+          <div class="scenario-grid">
+            <div style="display: grid; gap: var(--space-md);">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;">
+                <span class="label-text" style="color: var(--primary); font-weight: 600;">実務シナリオ</span>
+                <button type="button" class="btn btn-ghost" style="min-height: 44px; padding: var(--space-xs) var(--space-md); font-size: 0.85rem;" onclick="toggleHint()">
+                  ヒントを表示
+                </button>
+              </div>
+              <p id="quiz-scenario" class="scenario-text"></p>
+              <div id="quiz-hint-box" class="glass-subpanel" style="display: none; border-color: var(--warning);">
+                <span class="label-text" style="color: var(--warning); display: block; margin-bottom: var(--space-xs);">着眼点ヒント</span>
+                <span id="quiz-hint-text" style="font-size: 0.9rem;"></span>
+              </div>
+            </div>
+
+            <div class="excel-mock" aria-label="表イメージ">
+              <div class="excel-mock-bar">
+                <span id="excel-mock-title">シート構造プレビュー</span>
+                <span class="mono-code">fx</span>
+              </div>
+              <table class="excel-table" id="excel-mock-table"></table>
+            </div>
+          </div>
+
+          <div>
+            <p class="label-text" style="margin: 0 0 var(--space-sm);">最も適切な数式を1つ選択してください（数字キー 1〜3 でも選択可能）</p>
+            <div id="quiz-options" class="options-list" role="radiogroup" aria-label="数式の選択肢"></div>
+          </div>
+
+          <!-- Immediate Feedback & Detailed Explanation Card -->
+          <div id="quiz-explanation" class="explanation-card" aria-live="polite">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span id="explain-badge" class="pill-badge sage">正解！</span>
+                <span class="mono-code" id="explain-fn-tag" style="font-weight: 700; font-size: 1.05rem;"></span>
+              </div>
+              <span class="label-text" id="explain-subnote"></span>
+            </div>
+            <p id="explain-body" style="margin: 0; line-height: 1.7;"></p>
+            <div class="actions-row" style="justify-content: flex-end;">
+              <button type="button" id="btn-next-question" class="btn btn-primary" onclick="nextQuestion()">
+                次の問題へ
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== VIEW 3: FINAL RESULT DASHBOARD ==================== -->
+      <section id="view-result" class="view-section" aria-label="結果ダッシュボード">
+        <article class="glass-panel result-hero-wrapper">
+          <div class="result-hero">
+            <div class="accuracy-ring-box" aria-label="正答率ゲージ">
+              <svg class="accuracy-ring-svg" viewBox="0 0 180 180" aria-hidden="true">
+                <circle class="ring-bg" cx="90" cy="90" r="82"></circle>
+                <circle class="ring-progress" id="result-ring-circle" cx="90" cy="90" r="82"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="label-text">正答率</span>
+                <span class="ring-pct" id="result-accuracy-pct">0%</span>
+              </div>
+            </div>
+
+            <div style="display: grid; gap: var(--space-md);">
+              <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+                <span class="pill-badge sage" id="result-rank-badge">ランク判定中</span>
+                <span class="pill-badge" id="result-mode-badge">演習完了</span>
+              </div>
+
+              <div class="score-counter-row">
+                <span class="big-score-num" id="result-score-counter">0</span>
+                <span class="mono-code" id="result-score-total" style="font-size: 1.35rem; color: var(--on-surface-variant);">/ 29 問正解</span>
+              </div>
+
+              <p id="result-verdict-msg" style="margin: 0; color: var(--on-surface-variant); max-width: 54ch;"></p>
+
+              <div class="actions-row">
+                <button type="button" id="btn-retry-missed-result" class="btn btn-primary" style="display: none;" onclick="retryMissedFromResult()">
+                  間違えた問題だけ再挑戦 (<span id="result-missed-count">0</span>問)
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="retrySameMode()">同じモードでもう一度</button>
+                <button type="button" class="btn btn-ghost" onclick="goHome()">トップ画面へ戻る</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Category Performance Breakdown -->
+        <section class="glass-panel" aria-labelledby="heading-breakdown">
+          <h2 id="heading-breakdown" class="section-title" style="margin-bottom: var(--space-md);">カテゴリ別 正答率パフォーマンス</h2>
+          <div id="result-breakdown-grid" class="breakdown-grid"></div>
+        </section>
+
+        <!-- Detailed Review List -->
+        <section class="glass-panel" aria-labelledby="heading-review">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <h2 id="heading-review" class="section-title">解答レビュー・解説一覧</h2>
+            <div class="cat-chip-row" role="group" aria-label="レビュー表示フィルタ">
+              <button type="button" class="cat-chip selected" onclick="filterReview('all', this)">すべて</button>
+              <button type="button" class="cat-chip" onclick="filterReview('wrong', this)">不正解のみ</button>
+              <button type="button" class="cat-chip" onclick="filterReview('correct', this)">正解のみ</button>
+            </div>
+          </div>
+          <div id="result-review-list" style="display: grid; gap: var(--space-md);"></div>
+        </section>
+      </section>
+
+      <footer class="site-footer">
+        MOS Excel Expert 厳選26関数（IF, AND, OR, NOT, COUNTIF, COUNTIFS, SUMIFS, AVERAGEIFS, INDEX, MATCH, WEEKDAY, NETWORKDAYS, WORKDAY, MAXIFS, IFS, VLOOKUP, HLOOKUP, XLOOKUP, SWITCH, RANDARRAY, PMT, NPER, FV, FILTER, SORT, SORTBY）実践対策アプリ · 参考出典: Odyssey Communications / PC LIVE! / Office TAKU / Officeの魔法使い
+      </footer>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       1. STRICTLY SCOPED 26 FUNCTIONS REFERENCE DATABASE
+       Only: IF, AND, OR, NOT, COUNTIF, COUNTIFS, SUMIFS, AVERAGEIFS,
+             INDEX, MATCH, WEEKDAY, NETWORKDAYS, WORKDAY, MAXIFS, IFS,
+             VLOOKUP, HLOOKUP, XLOOKUP, SWITCH, RANDARRAY, PMT, NPER,
+             FV, FILTER, SORT, SORTBY
+    ========================================================================= */
+    const FUNCTIONS_DB = [
+      {
+        name: `XLOOKUP`,
+        category: `検索・参照`,
+        syntax: `=XLOOKUP(検索値, 検索範囲, 戻り範囲, [見つからない場合], [一致モード], [検索モード])`,
+        summary: `範囲または配列を検索し、最初に見つかった項目に対応する値を返します。`,
+        tip: `VLOOKUPと違い検索列より左側の列も取得でき、第4引数で未一致時の表示を直接指定できます。`
+      },
+      {
+        name: `VLOOKUP`,
+        category: `検索・参照`,
+        syntax: `=VLOOKUP(検索値, 範囲, 列番号, [検索方法])`,
+        summary: `縦長の表の最左列で値を検索し、同じ行の指定した列から値を返します。`,
+        tip: `第4引数をFALSEにすると完全一致、TRUEにすると昇順表に対する近似一致になります。`
+      },
+      {
+        name: `HLOOKUP`,
+        category: `検索・参照`,
+        syntax: `=HLOOKUP(検索値, 範囲, 行番号, [検索方法])`,
+        summary: `横長の表の最上行で値を検索し、同じ列の指定した行から値を返します。`,
+        tip: `見出しが1行目に横並びで配置された月別集計表などでVLOOKUPの代わりに使います。`
+      },
+      {
+        name: `INDEX`,
+        category: `検索・参照`,
+        syntax: `=INDEX(配列, 行番号, [列番号])`,
+        summary: `指定した範囲の中から、行番号と列番号が交差するセルの値を返します。`,
+        tip: `MATCHと組み合わせることで、縦横2次元のクロス集計表や列挿入に強い検索が組めます。`
+      },
+      {
+        name: `MATCH`,
+        category: `検索・参照`,
+        syntax: `=MATCH(検索値, 検索範囲, [照合の種類])`,
+        summary: `指定した範囲内で検索値を探し、その相対位置（何番目か）を数値で返します。`,
+        tip: `完全一致で位置番号を取る場合は照合の種類に0を指定し、INDEXの行・列番号に渡します。`
+      },
+      {
+        name: `IF`,
+        category: `論理・分岐`,
+        syntax: `=IF(論理式, 真の場合, [偽の場合])`,
+        summary: `条件がTRUEかFALSEかに応じて、2通りの結果を切り替えて返します。`,
+        tip: `ANDやOR、NOTと組み合わせることで複雑な条件分岐の土台になります。`
+      },
+      {
+        name: `IFS`,
+        category: `論理・分岐`,
+        syntax: `=IFS(論理式1, 値1, [論理式2, 値2], ...)`,
+        summary: `複数の条件式を左から順に評価し、最初にTRUEになった値を返します。`,
+        tip: `不等号を含む点数ランク判定などに向き、末尾にTRUEを置くと「それ以外」を受け止められます。`
+      },
+      {
+        name: `SWITCH`,
+        category: `論理・分岐`,
+        syntax: `=SWITCH(式, 値1, 結果1, [値2, 結果2], ..., [既定])`,
+        summary: `1つの式を複数の値リストと比較し、最初に一致した値を返します。`,
+        tip: `単一セルの区分コード一致分岐ではIFSより簡潔に書けますが、不等号条件には使えません。`
+      },
+      {
+        name: `AND`,
+        category: `論理・分岐`,
+        syntax: `=AND(論理式1, [論理式2], ...)`,
+        summary: `指定したすべての引数がTRUEのときにTRUEを返し、1つでもFALSEならFALSEを返します。`,
+        tip: `IFの論理式内で「AかつB」の両立条件を表す際に必須です。`
+      },
+      {
+        name: `OR`,
+        category: `論理・分岐`,
+        syntax: `=OR(論理式1, [論理式2], ...)`,
+        summary: `いずれか1つ以上の引数がTRUEのときにTRUEを返します。`,
+        tip: `「資格あり、または勤続5年以上」のように複数条件のどちらか一方を満たす判定に使います。`
+      },
+      {
+        name: `NOT`,
+        category: `論理・分岐`,
+        syntax: `=NOT(論理式)`,
+        summary: `引数の論理値（TRUE/FALSE）を反転させます。`,
+        tip: `「〜ではない」という除外条件をANDやORと組み合わせて表現するときに活躍します。`
+      },
+      {
+        name: `COUNTIF`,
+        category: `条件付き集計`,
+        syntax: `=COUNTIF(範囲, 検索条件)`,
+        summary: `指定された範囲内のうち、1つの検索条件に一致するセルの個数を数えます。`,
+        tip: `条件が2つ以上になる場合はCOUNTIFではなくCOUNTIFSを使います。`
+      },
+      {
+        name: `COUNTIFS`,
+        category: `条件付き集計`,
+        syntax: `=COUNTIFS(条件範囲1, 条件1, [条件範囲2, 条件2], ...)`,
+        summary: `複数の範囲にそれぞれ条件を指定し、すべてを満たす件数を数えます。`,
+        tip: `SUMIFSやAVERAGEIFSと違い集計対象範囲は不要で、条件範囲と条件のペアを並べます。`
+      },
+      {
+        name: `SUMIFS`,
+        category: `条件付き集計`,
+        syntax: `=SUMIFS(合計対象範囲, 条件範囲1, 条件1, [条件範囲2, 条件2], ...)`,
+        summary: `複数の条件をすべて満たす行に対応する数値の合計を算出します。`,
+        tip: `第1引数に必ず「合計対象範囲」を置く点が試験での最重要ひっかけポイントです。`
+      },
+      {
+        name: `AVERAGEIFS`,
+        category: `条件付き集計`,
+        syntax: `=AVERAGEIFS(平均対象範囲, 条件範囲1, 条件1, [条件範囲2, 条件2], ...)`,
+        summary: `複数の条件をすべて満たすセルの平均値を算出します。`,
+        tip: `SUMIFSと同様に第1引数へ「平均対象範囲」を指定する順序に注意します。`
+      },
+      {
+        name: `MAXIFS`,
+        category: `条件付き集計`,
+        syntax: `=MAXIFS(最大範囲, 条件範囲1, 条件1, [条件範囲2, 条件2], ...)`,
+        summary: `複数の条件をすべて満たすセルの中から最大値を返します。`,
+        tip: `第1引数に「最大範囲」を配置し、以降に条件範囲と条件の組を指定します。`
+      },
+      {
+        name: `WEEKDAY`,
+        category: `日付・財務`,
+        syntax: `=WEEKDAY(シリアル値, [種類])`,
+        summary: `日付に対応する曜日を1〜7の数値として返します。`,
+        tip: `種類に2を指定すると月曜=1〜日曜=7になり、週末判定（>=6）が直感的に書けます。`
+      },
+      {
+        name: `NETWORKDAYS`,
+        category: `日付・財務`,
+        syntax: `=NETWORKDAYS(開始日, 終了日, [祭日])`,
+        summary: `開始日から終了日までの期間に含まれる稼働日（土日・祭日除く）の日数を返します。`,
+        tip: `日数を数える関数であり、日付を返すWORKDAYとの役割の違いを明確に区別します。`
+      },
+      {
+        name: `WORKDAY`,
+        category: `日付・財務`,
+        syntax: `=WORKDAY(開始日, 日数, [祭日])`,
+        summary: `開始日から指定した稼働日数だけ前後の日付（シリアル値）を返します。`,
+        tip: `「10営業日後の納期」を求める場面で使い、土日と祭日範囲を自動で除外します。`
+      },
+      {
+        name: `PMT`,
+        category: `日付・財務`,
+        syntax: `=PMT(利率, 期間, 現在価値, [将来価値], [支払期日])`,
+        summary: `一定利率のローンに対する定期支払額（毎回返済額）を算出します。`,
+        tip: `毎月払いの場合は、年利を12で割り、返済年数に12を掛けて月単位へ揃えます。`
+      },
+      {
+        name: `NPER`,
+        category: `日付・財務`,
+        syntax: `=NPER(利率, 定期支払額, 現在価値, [将来価値], [支払期日])`,
+        summary: `目標額への積立やローン完済までに必要な支払回数（期間）を算出します。`,
+        tip: `毎月積立で将来目標額を目指す場合、支出となる定期支払額にはマイナス符号を付けます。`
+      },
+      {
+        name: `FV`,
+        category: `日付・財務`,
+        syntax: `=FV(利率, 期間, 定期支払額, [現在価値], [支払期日])`,
+        summary: `定期的な積立と一定利率に基づき、投資や積立の将来価値を算出します。`,
+        tip: `PMTやNPERと連動し、将来の満期受取額を求める財務シナリオで頻出です。`
+      },
+      {
+        name: `FILTER`,
+        category: `動的配列`,
+        syntax: `=FILTER(配列, 含む, [空の場合])`,
+        summary: `定義した条件に基づいてデータ範囲から一致する行すべてを動的に抽出します。`,
+        tip: `XLOOKUPと違い一致する複数行をスピル出力でき、AND条件は*、OR条件は+で結合します。`
+      },
+      {
+        name: `SORT`,
+        category: `動的配列`,
+        syntax: `=SORT(配列, [並べ替えインデックス], [並べ替え順序], [並べ替え基準])`,
+        summary: `範囲または配列の内容を指定した列（または行）番号で並べ替えて返します。`,
+        tip: `並べ替え順序は1が昇順、-1が降順です。複数列の優先指定にはSORTBYを使います。`
+      },
+      {
+        name: `SORTBY`,
+        category: `動的配列`,
+        syntax: `=SORTBY(配列, 基準配列1, [並べ替え順序1], [基準配列2, 並べ替え順序2], ...)`,
+        summary: `対応する別範囲や複数の基準列をもとに配列を動的に並べ替えます。`,
+        tip: `「部署名昇順かつ評価降順」のような複数基準や、元の表外の列を基準に並べ替えるときに最適です。`
+      },
+      {
+        name: `RANDARRAY`,
+        category: `動的配列`,
+        syntax: `=RANDARRAY([行], [列], [最小], [最大], [整数])`,
+        summary: `指定した行数×列数のランダムな数値（小数または整数）の配列を返します。`,
+        tip: `第5引数にTRUEを指定すると整数、FALSEまたは省略すると小数の配列になります。`
+      }
+    ];
+
+    /* =========================================================================
+       2. 25 SCENARIO-BASED QUESTIONS (STRICTLY USING THE 26 FUNCTIONS ONLY)
+    ========================================================================= */
+    const QUESTIONS = [
+      {
+        id: 1,
+        category: `検索・参照`,
+        targetFn: `XLOOKUP`,
+        hint: `検索列（C列）より左側にある戻り列（A列）を参照でき、見つからない時の文字列も第4引数で指定できる関数を選びます。`,
+        scenario: `社員マスタ表において、C2:C50に「社員ID」、その左側のA2:A50に「部署名」が並んでいます。F2に入力した社員IDに一致する部署名を抽出し、該当しない場合は "未登録" と表示したい。最も適切な数式はどれですか？`,
+        tableTitle: `社員マスタ (A1:C50)`,
+        tableHeaders: [`A (部署名)`, `B (氏名)`, `C (社員ID)`],
+        tableRows: [
+          [`営業企画`, `佐藤 健`, `E-104`],
+          [`開発一部`, `鈴木 花`, `E-208`],
+          [`人事総務`, `高橋 翔`, `E-312`]
+        ],
+        targetColIndex: 0,
+        options: [
+          `=XLOOKUP(F2, C2:C50, A2:A50, "未登録")`,
+          `=VLOOKUP(F2, A2:C50, 1, FALSE)`,
+          `=HLOOKUP(F2, C2:C50, 1, FALSE)`
+        ],
+        correctIndex: 0,
+        explanation: `XLOOKUPは検索範囲（C2:C50）と戻り範囲（A2:A50）を個別に指定できるため、検索列より左側の列も取得可能です。第4引数に "未登録" を指定するだけで未一致時の代替値も返せます。VLOOKUPは最左列しか検索できず、HLOOKUPは横持ち表専用です。`
+      },
+      {
+        id: 2,
+        category: `検索・参照`,
+        targetFn: `HLOOKUP`,
+        hint: `月見出しが1行目に横方向で並んでいる表から、指定した行番号の値を引き出す関数に注目しましょう。`,
+        scenario: `B1:G1に「4月〜9月」の月見出し、B2:G2に売上目標、B3:G3に売上実績が横並びで入力されています。A5に指定した月（例: "7月"）の「売上実績（3行目）」を完全一致で取得したい。`,
+        tableTitle: `月別実績表 (B1:G3)`,
+        tableHeaders: [`項目`, `4月`, `5月`, `6月`, `7月`],
+        tableRows: [
+          [`2行: 目標`, `120`, `135`, `140`, `150`],
+          [`3行: 実績`, `118`, `142`, `138`, `164`]
+        ],
+        targetColIndex: 4,
+        options: [
+          `=HLOOKUP(A5, B1:G3, 3, FALSE)`,
+          `=VLOOKUP(A5, B1:G3, 3, FALSE)`,
+          `=INDEX(B1:G3, 3, 1)`
+        ],
+        correctIndex: 0,
+        explanation: `横向きに並んだ最上行の見出しを検索し、同じ列の指定行（3行目）を取り出す場合はHLOOKUPを使います。VLOOKUPは縦方向検索用で横持ち表には対応できません。INDEXのみでは月（A5）に応じた列の切り替えができません。`
+      },
+      {
+        id: 3,
+        category: `検索・参照`,
+        targetFn: `INDEX`,
+        hint: `縦軸（商品名）と横軸（支店名）のそれぞれの位置番号を動的に調べて、交差セルを取り出す組み合わせを選びます。`,
+        scenario: `縦軸（A2:A10）に「商品名」、横軸（B1:E1）に「支店名」、内部（B2:E10）に在庫数が入った2次元クロス表があります。G2の商品名とH2の支店名が交差する在庫数を柔軟に抽出したい。`,
+        tableTitle: `支店別在庫クロス表 (A1:E10)`,
+        tableHeaders: [`商品名`, `東京`, `大阪`, `名古屋`, `福岡`],
+        tableRows: [
+          [`ノートPC`, `42`, `28`, `19`, `15`],
+          [`モニター`, `65`, `40`, `22`, `31`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=INDEX(B2:E10, MATCH(G2, A2:A10, 0), MATCH(H2, B1:E1, 0))`,
+          `=VLOOKUP(G2, A2:E10, 3, FALSE)`,
+          `=HLOOKUP(H2, B1:E10, 2, FALSE)`
+        ],
+        correctIndex: 0,
+        explanation: `縦横2軸の交点を抽出する王道パターンがINDEXとMATCHの組み合わせです。1つ目のMATCHで商品名の行番号、2つ目のMATCHで支店名の列番号を取得してINDEXに渡します。VLOOKUPやHLOOKUPの固定番号指定では2軸の動的切り替えができません。`
+      },
+      {
+        id: 4,
+        category: `検索・参照`,
+        targetFn: `VLOOKUP`,
+        hint: `昇順に並んだ金額帯テーブルから端数の金額がどのランクに属するかを引くため、第4引数に近似一致を指定します。`,
+        scenario: `昇順に並んだ基準金額テーブル（A2:B6：0→0%、10,000→3%、50,000→5%、100,000→10%）があります。D2の購入金額（例: 24,800円）に適用される割引率を、従来の垂直検索の近似一致で取得したい。`,
+        tableTitle: `購入額ランク表 (A1:B6)`,
+        tableHeaders: [`A (基準額・昇順)`, `B (割引率)`],
+        tableRows: [
+          [`0`, `0%`],
+          [`10,000`, `3%`],
+          [`50,000`, `5%`],
+          [`100,000`, `10%`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=VLOOKUP(D2, A2:B6, 2, TRUE)`,
+          `=VLOOKUP(D2, A2:B6, 2, FALSE)`,
+          `=HLOOKUP(D2, A2:B6, 2, TRUE)`
+        ],
+        correctIndex: 0,
+        explanation: `昇順のしきい値テーブルに対して「検索値以下の最大値」を引く場合は、VLOOKUPの第4引数にTRUE（近似一致）を指定します。FALSE（完全一致）にすると表にない端数の金額で一致せずエラーになります。`
+      },
+      {
+        id: 5,
+        category: `検索・参照`,
+        targetFn: `MATCH`,
+        hint: `セルの値そのものではなく、「範囲内の上から何番目にあるか」という位置番号の数値だけを返す関数を選びます。`,
+        scenario: `売上ランキングのB2:B20に店舗名が順位順に入力されています。E2に指定した店舗名が、B2:B20の中で「上から何番目か（順位を表す整数）」を取得したい。`,
+        tableTitle: `店舗売上順位 (B1:B20)`,
+        tableHeaders: [`順位(位置)`, `B (店舗名)`],
+        tableRows: [
+          [`1番目`, `新宿本店`],
+          [`2番目`, `梅田店`],
+          [`3番目`, `札幌店`]
+        ],
+        targetColIndex: 0,
+        options: [
+          `=MATCH(E2, B2:B20, 0)`,
+          `=INDEX(B2:B20, E2)`,
+          `=XLOOKUP(E2, B2:B20, B2:B20)`
+        ],
+        correctIndex: 0,
+        explanation: `指定した値が範囲の何番目にあるか（相対位置）を数値で返す関数はMATCHです。照合の種類に0を指定すると完全一致検索になります。INDEXは逆に位置から中身を取り出し、XLOOKUPは店舗名そのものを返してしまいます。`
+      },
+      {
+        id: 6,
+        category: `論理・分岐`,
+        targetFn: `SWITCH`,
+        hint: `1つのセル（A2）を固定文字列リストと一致比較し、該当しないときの既定値も末尾に置ける関数を選びます。`,
+        scenario: `A2の評価コード（"S", "A", "B"）に応じて、"S"なら50000、"A"なら30000、"B"なら10000、それ以外は0を返す手当判定式を、A2を繰り返し書かずに簡潔に作成したい。`,
+        tableTitle: `評価別手当テーブル`,
+        tableHeaders: [`A2 (評価コード)`, `返却する手当`],
+        tableRows: [
+          [`"S"`, `50,000`],
+          [`"A"`, `30,000`],
+          [`"B"`, `10,000`],
+          [`その他`, `0`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=SWITCH(A2, "S", 50000, "A", 30000, "B", 10000, 0)`,
+          `=IFS(A2, "S", 50000, "A", 30000)`,
+          `=IF(AND(A2="S", A2="A"), 50000, 0)`
+        ],
+        correctIndex: 0,
+        explanation: `単一の値または式に対して複数の完全一致候補を並べる場合はSWITCHが最適です。IFSは毎回 A2="S" のように論理式を書く必要があり、この選択肢のように値だけを並べると正しく動きません。`
+      },
+      {
+        id: 7,
+        category: `論理・分岐`,
+        targetFn: `IFS`,
+        hint: `「90以上」「75以上」のような不等号を含む条件を順番に評価する関数と、最後の受け皿の書き方に注目しましょう。`,
+        scenario: `B2の試験スコアに応じて、90以上は "優"、75以上は "良"、60以上は "可"、60未満はすべて "不可" と4段階で判定する数式を作りたい。`,
+        tableTitle: `スコア評価基準`,
+        tableHeaders: [`B2 (スコア条件)`, `判定結果`],
+        tableRows: [
+          [`90以上`, `"優"`],
+          [`75以上`, `"良"`],
+          [`60以上`, `"可"`],
+          [`60未満`, `"不可"`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=IFS(B2>=90, "優", B2>=75, "良", B2>=60, "可", TRUE, "不可")`,
+          `=SWITCH(B2, >=90, "優", >=75, "良", "不可")`,
+          `=IF(OR(B2>=90, B2>=75), "優", "不可")`
+        ],
+        correctIndex: 0,
+        explanation: `複数の比較条件（不等号など）を上から順に判定する場合はIFSを使います。最後に TRUE, "不可" を置くことで上記すべてに該当しない残りのケースを受け止められます。SWITCHは不等号の条件式を直接扱えません。`
+      },
+      {
+        id: 8,
+        category: `論理・分岐`,
+        targetFn: `AND`,
+        hint: `2つの条件を「両方とも同時に」満たしたときだけTRUEになる論理関数をIFの中に組み込みます。`,
+        scenario: `B2の営業達成率が100%以上、かつC2の勤怠評価が "A" の社員のみ "表彰対象" とし、どちらか一方でも欠ける場合は "通常" と表示したい。`,
+        tableTitle: `表彰対象判定`,
+        tableHeaders: [`B (達成率)`, `C (勤怠)`, `判定`],
+        tableRows: [
+          [`112%`, `"A"`, `"表彰対象"`],
+          [`105%`, `"B"`, `"通常"`],
+          [`92%`, `"A"`, `"通常"`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=IF(AND(B2>=1, C2="A"), "表彰対象", "通常")`,
+          `=IF(OR(B2>=1, C2="A"), "表彰対象", "通常")`,
+          `=IF(NOT(B2>=1), "表彰対象", "通常")`
+        ],
+        correctIndex: 0,
+        explanation: `すべての条件を同時に満たすことを要求する「かつ」の判定にはANDを使います。ORを使うとどちらか片方を満たしただけで "表彰対象" になってしまい、NOTでは条件が反転してしまいます。`
+      },
+      {
+        id: 9,
+        category: `論理・分岐`,
+        targetFn: `OR`,
+        hint: `「資格または勤続年数」をORでまとめ、「休職中ではない」をNOTで表し、両方をANDで結合します。`,
+        scenario: `「B2（資格）が "有" または C2（勤続年数）が 5年以上」のどちらかを満たし、さらに「D2（状態）が "休職中" ではない」社員を "受講免除"、それ以外を "受講必須" と判定したい。`,
+        tableTitle: `研修免除チェック`,
+        tableHeaders: [`B (資格)`, `C (勤続)`, `D (状態)`],
+        tableRows: [
+          [`"有"`, `2`, `"在籍"`],
+          [`"無"`, `7`, `"在籍"`],
+          [`"有"`, `8`, `"休職中"`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=IF(AND(OR(B2="有", C2>=5), NOT(D2="休職中")), "受講免除", "受講必須")`,
+          `=IF(OR(B2="有", C2>=5, NOT(D2="休職中")), "受講免除", "受講必須")`,
+          `=IF(NOT(AND(B2="有", C2>=5)), "受講免除", "受講必須")`
+        ],
+        correctIndex: 0,
+        explanation: `ORで優遇条件（資格あり または 勤続5年以上）を評価し、NOTで休職中を除外したうえで、それらをANDで結ぶことで正確な複合判定になります。すべてをORに入れると、休職中でないだけの社員も免除されてしまいます。`
+      },
+      {
+        id: 10,
+        category: `論理・分岐`,
+        targetFn: `IF`,
+        hint: `単一の条件に対するシンプルな2択分岐（真なら"達成"、偽なら"未達"）を行います。`,
+        scenario: `実績B2が目標C2以上であれば "達成"、そうでなければ "未達" とセルに文字列を表示する最も標準的な数式はどれですか？`,
+        tableTitle: `目標達成判定`,
+        tableHeaders: [`B2 (実績)`, `C2 (目標)`, `結果`],
+        tableRows: [
+          [`520`, `500`, `"達成"`],
+          [`480`, `500`, `"未達"`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=IF(B2>=C2, "達成", "未達")`,
+          `=SWITCH(B2>=C2, "達成", "未達")`,
+          `=AND(B2>=C2, "達成", "未達")`
+        ],
+        correctIndex: 0,
+        explanation: `単一の論理式の結果に応じて2つの値を切り替える基本はIF(論理式, 真の場合, 偽の場合)です。ANDはTRUE/FALSEしか返せず文字列を引数に取れません。SWITCHは一致する値と結果のペアが必要です。`
+      },
+      {
+        id: 11,
+        category: `条件付き集計`,
+        targetFn: `SUMIFS`,
+        hint: `複数条件で「合計金額」を求める関数の、第1引数（先頭）に指定すべき範囲に注意してください。`,
+        scenario: `売上明細表で、A2:A100（支店）が "東京"、かつC2:C100（単価）が 100,000円以上の行だけを対象に、D2:D100（売上金額）の合計金額を算出したい。`,
+        tableTitle: `売上明細 (A1:D100)`,
+        tableHeaders: [`A (支店)`, `C (単価)`, `D (売上金額)`],
+        tableRows: [
+          [`東京`, `120,000`, `240,000`],
+          [`東京`, `45,000`, `90,000`],
+          [`大阪`, `150,000`, `300,000`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=SUMIFS(D2:D100, A2:A100, "東京", C2:C100, ">=100000")`,
+          `=SUMIFS(A2:A100, "東京", C2:C100, ">=100000", D2:D100)`,
+          `=COUNTIFS(A2:A100, "東京", C2:C100, ">=100000")`
+        ],
+        correctIndex: 0,
+        explanation: `SUMIFSは必ず第1引数に「合計対象範囲（D2:D100）」を指定し、その後に条件範囲と条件のペアを記述します。第2の選択肢のように合計対象範囲を末尾に書くと正しく動作しません。`
+      },
+      {
+        id: 12,
+        category: `条件付き集計`,
+        targetFn: `COUNTIF`,
+        hint: `1つの範囲と1つの条件だけを指定して、一致するセルの「件数」を数える関数を選びます。`,
+        scenario: `タスク管理表のステータス列C2:C80の中から、"未完了" となっているセルの件数だけをカウントしたい。`,
+        tableTitle: `タスク一覧 (A1:C80)`,
+        tableHeaders: [`A (案件名)`, `C (ステータス)`],
+        tableRows: [
+          [`仕様レビュー`, `"未完了"`],
+          [`見積送付`, `"完了"`],
+          [`契約書確認`, `"未完了"`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=COUNTIF(C2:C80, "未完了")`,
+          `=SUMIFS(C2:C80, C2:C80, "未完了")`,
+          `=AVERAGEIFS(C2:C80, C2:C80, "未完了")`
+        ],
+        correctIndex: 0,
+        explanation: `単一の条件に合うセルの個数を数えるにはCOUNTIF(範囲, 検索条件)を使います。文字列が入った範囲に対してSUMIFSやAVERAGEIFSを指定しても件数は数えられません。`
+      },
+      {
+        id: 13,
+        category: `条件付き集計`,
+        targetFn: `COUNTIFS`,
+        hint: `2つの異なる列にそれぞれ条件を指定し、両方を満たす「件数」を数えます。`,
+        scenario: `問い合わせ履歴表で、B2:B100（カテゴリ）が "PC"、かつD2:D100（状況）が "対応中" である案件の総件数を求めたい。`,
+        tableTitle: `問い合わせ一覧 (B1:D100)`,
+        tableHeaders: [`B (カテゴリ)`, `D (状況)`],
+        tableRows: [
+          [`"PC"`, `"対応中"`],
+          [`"PC"`, `"完了"`],
+          [`"周辺機器"`, `"対応中"`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=COUNTIFS(B2:B100, "PC", D2:D100, "対応中")`,
+          `=COUNTIF(B2:B100, "PC", D2:D100, "対応中")`,
+          `=MAXIFS(B2:B100, D2:D100, "対応中")`
+        ],
+        correctIndex: 0,
+        explanation: `複数条件を同時に満たす行数を数えるにはCOUNTIFSを使います。COUNTIFは1つの条件しか受け付けず、MAXIFSは数値の最大値を返す関数です。`
+      },
+      {
+        id: 14,
+        category: `条件付き集計`,
+        targetFn: `AVERAGEIFS`,
+        hint: `複数条件での「平均値」を求めます。集計対象範囲（E2:E60）の位置はSUMIFSと同じく先頭です。`,
+        scenario: `社員データで、B2:B60（部署）が "開発部"、かつC2:C60（等級）が 3以上の社員について、E2:E60（残業時間）の平均値を算出したい。`,
+        tableTitle: `勤怠データ (B1:E60)`,
+        tableHeaders: [`B (部署)`, `C (等級)`, `E (残業時間)`],
+        tableRows: [
+          [`開発部`, `4`, `22.5`],
+          [`開発部`, `2`, `14.0`],
+          [`開発部`, `3`, `18.5`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=AVERAGEIFS(E2:E60, B2:B60, "開発部", C2:C60, ">=3")`,
+          `=AVERAGEIFS(B2:B60, "開発部", C2:C60, ">=3", E2:E60)`,
+          `=SUMIFS(E2:E60, B2:B60, "開発部", C2:C60, ">=3")`
+        ],
+        correctIndex: 0,
+        explanation: `AVERAGEIFSは第1引数に「平均対象範囲（E2:E60）」を置き、第2引数以降に条件範囲と条件を並べて複数条件の平均値を求めます。SUMIFSでは平均ではなく合計が出てしまいます。`
+      },
+      {
+        id: 15,
+        category: `条件付き集計`,
+        targetFn: `MAXIFS`,
+        hint: `複数条件に該当する行の中で「最も大きい数値」を抽出する関数と、引数の順序を確認しましょう。`,
+        scenario: `取引実績表で、A2:A90（エリア）が "関西"、かつB2:B90（区分）が "法人" に該当するデータの中から、D2:D90（取引額）の最高金額を取得したい。`,
+        tableTitle: `エリア別取引データ (A1:D90)`,
+        tableHeaders: [`A (エリア)`, `B (区分)`, `D (取引額)`],
+        tableRows: [
+          [`関西`, `法人`, `850,000`],
+          [`関西`, `個人`, `120,000`],
+          [`関西`, `法人`, `1,420,000`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=MAXIFS(D2:D90, A2:A90, "関西", B2:B90, "法人")`,
+          `=MAXIFS(A2:A90, "関西", B2:B90, "法人", D2:D90)`,
+          `=AVERAGEIFS(D2:D90, A2:A90, "関西", B2:B90, "法人")`
+        ],
+        correctIndex: 0,
+        explanation: `複数条件を満たすデータから最大値を求めるにはMAXIFSを使用します。SUMIFSやAVERAGEIFSと統一された構文で、先頭（第1引数）に最大範囲 D2:D90 を指定します。`
+      },
+      {
+        id: 16,
+        category: `日付・財務`,
+        targetFn: `WORKDAY`,
+        hint: `「開始日から何営業日後の日付」を求める関数を選びます。日数を数える関数と混同しないようにしましょう。`,
+        scenario: `A2の発注日から、土日および祝日リストF2:F15を除いた「10営業日後」の納品予定日（日付）を算出したい。`,
+        tableTitle: `納期計算`,
+        tableHeaders: [`A2 (発注日)`, `加算営業日`, `F2:F15 (祝日)`],
+        tableRows: [
+          [`2026/05/01`, `10日`, `2026/05/04 他`]
+        ],
+        targetColIndex: 0,
+        options: [
+          `=WORKDAY(A2, 10, F2:F15)`,
+          `=NETWORKDAYS(A2, 10, F2:F15)`,
+          `=WEEKDAY(A2, 2)`
+        ],
+        correctIndex: 0,
+        explanation: `土日と祝日を除いて「○営業日後（または前）の日付」を求める関数はWORKDAYです。NETWORKDAYSは2つの日付間の「日数（整数）」を数える関数であり、第2引数に日数を渡す用途には使いません。`
+      },
+      {
+        id: 17,
+        category: `日付・財務`,
+        targetFn: `NETWORKDAYS`,
+        hint: `開始日と終了日の両方が指定されており、その間にある「稼働日（営業日）の数」を数える関数です。`,
+        scenario: `A2の開始日からB2の終了日までの期間中に、土日および祝日リストF2:F15を除いた「実稼働日数が何日あるか」を計算したい。`,
+        tableTitle: `稼働日数算出`,
+        tableHeaders: [`A2 (開始日)`, `B2 (終了日)`, `F2:F15 (祝日)`],
+        tableRows: [
+          [`2026/05/01`, `2026/05/20`, `2026/05/04 他`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=NETWORKDAYS(A2, B2, F2:F15)`,
+          `=WORKDAY(A2, B2, F2:F15)`,
+          `=COUNTIFS(F2:F15, ">="&A2, F2:F15, "<="&B2)`
+        ],
+        correctIndex: 0,
+        explanation: `開始日から終了日までの実稼働日数を数えるにはNETWORKDAYS(開始日, 終了日, [祭日])を使います。WORKDAYは日付を算出する関数、COUNTIFSの式は期間内の祝日数だけを数えるものになります。`
+      },
+      {
+        id: 18,
+        category: `日付・財務`,
+        targetFn: `WEEKDAY`,
+        hint: `月曜を1、日曜を7として曜日番号を返すための「種類」引数に注意しましょう。`,
+        scenario: `A2の出荷日が何曜日かを「月曜=1〜日曜=7」の数値で取得し、6以上なら週末と判定できるようにしたい。適切な数式はどれですか？`,
+        tableTitle: `曜日番号取得`,
+        tableHeaders: [`A2 (出荷日)`, `求める曜日番号`],
+        tableRows: [
+          [`月曜日`, `1`],
+          [`土曜日`, `6`],
+          [`日曜日`, `7`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=WEEKDAY(A2, 2)`,
+          `=WEEKDAY(A2, 1)`,
+          `=WORKDAY(A2, 2)`
+        ],
+        correctIndex: 0,
+        explanation: `WEEKDAYの第2引数（種類）に 2 を指定すると、月曜=1〜日曜=7 の数値が返ります。1（または省略）を指定すると日曜=1〜土曜=7になるため注意が必要です。`
+      },
+      {
+        id: 19,
+        category: `日付・財務`,
+        targetFn: `PMT`,
+        hint: `「毎月の返済額」を求める関数と、年利・年数を月単位に換算する計算（/12 と *12）を確認します。`,
+        scenario: `借入金額 20,000,000円（C2）、年利 1.8%（A2）、返済期間 30年（B2）の住宅ローンを毎月均等返済する場合の「毎月の返済額」を求めたい。`,
+        tableTitle: `ローン返済シミュレーション`,
+        tableHeaders: [`A2 (年利)`, `B2 (返済年数)`, `C2 (借入金額)`],
+        tableRows: [
+          [`1.8%`, `30`, `20,000,000`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=PMT(A2/12, B2*12, C2)`,
+          `=PMT(A2, B2, C2)`,
+          `=FV(A2/12, B2*12, C2)`
+        ],
+        correctIndex: 0,
+        explanation: `ローンの定期支払額を求める関数はPMTです。年利と年数で条件が与えられているのに毎月返済を行う場合は、第1引数の利率を /12 で月利に、第2引数の期間を *12 で総返済回数に換算する必要があります。`
+      },
+      {
+        id: 20,
+        category: `日付・財務`,
+        targetFn: `NPER`,
+        hint: `目標金額に達するまでの「積立回数（何か月かかるか）」を求める関数を選びます。`,
+        scenario: `年利 2.4%（A2）の積立運用で、毎月 50,000円（B2：支出のため負号を付ける）を積み立てるとき、目標額 5,000,000円（C2）に到達するまでに「何か月（何回）かかるか」を算出したい。`,
+        tableTitle: `積立目標シミュレーション`,
+        tableHeaders: [`A2 (年利)`, `B2 (毎月積立)`, `C2 (目標額)`],
+        tableRows: [
+          [`2.4%`, `50,000`, `5,000,000`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=NPER(A2/12, -B2, 0, C2)`,
+          `=PMT(A2/12, -B2, C2)`,
+          `=FV(A2/12, B2, -C2)`
+        ],
+        correctIndex: 0,
+        explanation: `必要な支払い・積立の回数（期間）を逆算するにはNPER(利率, 定期支払額, 現在価値, [将来価値])を使います。PMTは支払額、FVは将来価値を算出する関数であり、期間を求めることはできません。`
+      },
+      {
+        id: 21,
+        category: `日付・財務`,
+        targetFn: `FV`,
+        hint: `指定期間の積立を終えたあとの「将来の元利合計（満期受取額）」を求める財務関数です。`,
+        scenario: `年利 3.0%（A2）で、毎月 30,000円（-B2）を 15年間（C2年）積み立てた場合の「15年後の満期受取額（将来価値）」を計算したい。`,
+        tableTitle: `積立将来価値`,
+        tableHeaders: [`A2 (年利)`, `B2 (毎月積立)`, `C2 (期間・年)`],
+        tableRows: [
+          [`3.0%`, `30,000`, `15`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=FV(A2/12, C2*12, -B2)`,
+          `=NPER(A2/12, C2*12, -B2)`,
+          `=PMT(A2/12, C2*12, -B2)`
+        ],
+        correctIndex: 0,
+        explanation: `定期的な積立と利率・期間から将来の受取額（将来価値）を求めるにはFV(利率, 期間, 定期支払額)を使用します。こちらも月単位の積立なので A2/12 と C2*12 への単位変換が必須です。`
+      },
+      {
+        id: 22,
+        category: `動的配列`,
+        targetFn: `FILTER`,
+        hint: `複数条件を満たす「該当するすべての行」を別表へスピル抽出し、AND条件は * でつなぎます。`,
+        scenario: `顧客リストA2:D100から、B2:B100（地域）が "関東" かつ D2:D100（年間購入額）が 100,000以上の行すべてを動的に抽出し、該当がなければ "該当なし" と表示したい。`,
+        tableTitle: `顧客リスト (A1:D100)`,
+        tableHeaders: [`A (顧客名)`, `B (地域)`, `D (購入額)`],
+        tableRows: [
+          [`株式会社A`, `"関東"`, `250,000`],
+          [`有限会社B`, `"関西"`, `180,000`],
+          [`株式会社C`, `"関東"`, `310,000`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=FILTER(A2:D100, (B2:B100="関東")*(D2:D100>=100000), "該当なし")`,
+          `=XLOOKUP("関東", B2:B100, A2:D100, "該当なし")`,
+          `=SORT(A2:D100, 4, -1)`
+        ],
+        correctIndex: 0,
+        explanation: `条件に合致するすべての行をスピル抽出するにはFILTERを使います。複数のAND条件は条件式を括弧で囲んで *（乗算）で結びます。XLOOKUPは最初に見つかった1行しか返せず、SORTは並べ替えのみで抽出は行いません。`
+      },
+      {
+        id: 23,
+        category: `動的配列`,
+        targetFn: `SORT`,
+        hint: `表内の「3列目」を「降順（-1）」で並べ替える動的配列関数と順序の数値に注意しましょう。`,
+        scenario: `成績表A2:C40を、範囲内の「3列目（合計点）」が高い順（降順）になるよう動的に並べ替えて出力したい。`,
+        tableTitle: `成績一覧 (A1:C40)`,
+        tableHeaders: [`A (氏名)`, `B (クラス)`, `C (合計点)`],
+        tableRows: [
+          [`伊藤`, `1組`, `245`],
+          [`渡辺`, `2組`, `288`],
+          [`小林`, `1組`, `262`]
+        ],
+        targetColIndex: 2,
+        options: [
+          `=SORT(A2:C40, 3, -1)`,
+          `=SORT(A2:C40, 3, 1)`,
+          `=FILTER(A2:C40, C2:C40>0)`
+        ],
+        correctIndex: 0,
+        explanation: `表の列番号を指定して動的に並べ替えるにはSORT(配列, 並べ替えインデックス, 並べ替え順序)を使います。並べ替え順序は 1 が昇順、-1 が降順（高い順）です。`
+      },
+      {
+        id: 24,
+        category: `動的配列`,
+        targetFn: `SORTBY`,
+        hint: `「第1基準は部署昇順(1)、第2基準は評価降順(-1)」のように複数の基準範囲を並べて指定できる関数を選びます。`,
+        scenario: `社員表A2:D50を、まずB2:B50（部署名）の昇順、同じ部署内ではD2:D50（評価スコア）の降順という2段階の優先順位で並べ替えたい。`,
+        tableTitle: `社員評価表 (A1:D50)`,
+        tableHeaders: [`A (氏名)`, `B (部署)`, `D (スコア)`],
+        tableRows: [
+          [`山田`, `営業`, `82`],
+          [`佐々木`, `営業`, `95`],
+          [`中村`, `開発`, `91`]
+        ],
+        targetColIndex: 1,
+        options: [
+          `=SORTBY(A2:D50, B2:B50, 1, D2:D50, -1)`,
+          `=SORT(A2:D50, 2, 1)`,
+          `=FILTER(A2:D50, B2:B50<>"")`
+        ],
+        correctIndex: 0,
+        explanation: `複数のキー列とそれぞれの昇順(1)/降順(-1)を組み合わせて並べ替える場合はSORTBYを使用します。単一列指定のSORTだけでは「部署昇順＋同部署内スコア降順」の複数条件ソートを直接記述できません。`
+      },
+      {
+        id: 25,
+        category: `動的配列`,
+        targetFn: `RANDARRAY`,
+        hint: `行数・列数・最小値・最大値に加え、第5引数で「整数(TRUE)」か「小数(FALSE)」かを切り替えます。`,
+        scenario: `抽選テストデータとして、5行×2列のセル範囲に「1以上 100以下のランダムな整数」を一度にスピル生成したい。`,
+        tableTitle: `乱数配列出力 (5行 × 2列)`,
+        tableHeaders: [`1列目`, `2列目`],
+        tableRows: [
+          [`例: 42`, `例: 87`],
+          [`例: 15`, `例: 93`]
+        ],
+        targetColIndex: 0,
+        options: [
+          `=RANDARRAY(5, 2, 1, 100, TRUE)`,
+          `=RANDARRAY(5, 2, 1, 100, FALSE)`,
+          `=SORTBY(A2:B6, A2:A6, 1)`
+        ],
+        correctIndex: 0,
+        explanation: `指定した行数・列数で乱数の配列を一括生成するのがRANDARRAYです。第5引数にTRUEを指定することで整数のみが出力され、FALSEまたは省略した場合は小数が生成されます。`
+      },
+      {
+        id: 26, category: `条件付き集計`, targetFn: `SUMIFS`,
+        hint: `比較演算子は文字列として引用符で囲み、セル参照とつなぐときは & を引用符の外に置きます。`,
+        scenario: `売上表で、A列が「東京」の行だけを対象に、C列の売上がセルE2の金額以上である行のD列売上を合計します。条件値をセルE2から変更できるようにする場合、正しいSUMIFS式はどれですか？`,
+        tableTitle: `売上条件の指定`, tableHeaders: [`A (地域)`, `C (売上条件)`, `D (合計対象)`],
+        tableRows: [[`東京`,`E2以上`,`売上金額`],[`大阪`,`E2未満`,`売上金額`]], targetColIndex: 2,
+        options: [`=SUMIFS(D2:D100, A2:A100, "東京", C2:C100, ">="&E2)`,`=SUMIFS(D2:D100, A2:A100, "東京", C2:C100, ">="E2)`,`=SUMIFS(D2:D100, A2:A100, 東京, C2:C100, >=&E2)`],
+        correctIndex: 0,
+        explanation: `条件「以上」を表す ">=" は文字列なので引用符で囲みます。セルE2の値と連結する & は引用符の外です。つまり ">="&E2 と書きます。比較演算子とセル参照を一つの引用文字列に入れたり、東京のような文字列条件の引用符を外したりしないようにします。`
+      },
+      {
+        id: 27, category: `条件付き集計`, targetFn: `COUNTIFS`,
+        hint: `COUNTIFSでは「条件範囲, 条件」の組を繰り返します。数値のしきい値をセル参照にする場合は ">="&セル番地 の形です。`,
+        scenario: `受注一覧で、B列が「完了」かつC列の金額がセルF2以上の件数を数えます。F2の数値を変更しても条件が連動する式はどれですか？`,
+        tableTitle: `受注件数の条件`, tableHeaders: [`B (状態)`,`C (金額)`,`F2 (基準額)`],
+        tableRows: [[`完了`,`120,000`,`100,000`],[`対応中`,`150,000`,`100,000`],[`完了`,`80,000`,`100,000`]], targetColIndex: 0,
+        options: [`=COUNTIFS(B2:B80, "完了", C2:C80, ">="&F2)`,`=COUNTIFS(B2:B80, 完了, C2:C80, ">="&F2)`,`=COUNTIFS(B2:B80, "完了", C2:C80, ">="F2)`],
+        correctIndex: 0,
+        explanation: `文字列条件「完了」は "完了" と引用符で囲みます。数値条件をセルF2と連動させる場合は、比較演算子 ">=" を引用符で囲み、&F2でつなぎます。条件は ">="&F2 です。`
+      },
+      {
+        id: 28, category: `条件付き集計`, targetFn: `COUNTIF`,
+        hint: `COUNTIFの検索条件で文字列の一部を含むものを探す場合、ワイルドカード * も含めて条件全体を引用符で囲みます。`,
+        scenario: `B2:B50の担当部署名のうち、「営業」という文字を含むセルの個数を数えたい。正しいCOUNTIF式はどれですか？`,
+        tableTitle: `部署名データ`, tableHeaders: [`B (部署名)`], tableRows: [[`営業1課`],[`法人営業`],[`総務`]], targetColIndex: 0,
+        options: [`=COUNTIF(B2:B50, "*営業*")`,`=COUNTIF(B2:B50, *営業*)`,`=COUNTIF(B2:B50, "営業"&*)`],
+        correctIndex: 0,
+        explanation: `ワイルドカード * は任意の文字列を表し、前後に置くことで「営業を含む」という条件になります。検索条件全体を "*営業*" のように引用符で囲みます。`
+      },
+      {
+        id: 29, category: `論理・分岐`, targetFn: `IFS`,
+        hint: `IFSは「論理式, 結果」の組を並べます。文字列として返す結果は引用符で囲みます。`,
+        scenario: `点数B2が90点以上なら「優」、70点以上なら「良」、それ以外は「要復習」と表示します。文字列の引用符と引数の位置が正しいIFS式はどれですか？`,
+        tableTitle: `成績判定`, tableHeaders: [`B (点数)`,`表示結果`], tableRows: [[`95`,`優`],[`78`,`良`],[`55`,`要復習`]], targetColIndex: 1,
+        options: [`=IFS(B2>=90, "優", B2>=70, "良", TRUE, "要復習")`,`=IFS(B2>=90, 優, B2>=70, 良, TRUE, 要復習)`,`=IFS(B2>=90, "優" & B2>=70, "良", TRUE, "要復習")`],
+        correctIndex: 0,
+        explanation: `IFSは「条件1, 条件1がTRUEのときの値, 条件2, 条件2がTRUEのときの値…」と交互に並べます。返す文字列は "優" のように引用符で囲みます。& は文字列の連結に使う記号で、条件と結果の区切りには使いません。`
+      }
+    ];
+
+    // 1つの出題テーマにつき、導入文・依頼者・業務場面を変えた複数パターンを用意。
+    // 数式の正誤条件と解説は元データを引き継ぎ、毎回異なるパターンを抽選します。
+    const QUESTION_BANK = QUESTIONS.flatMap(function (q, index) {
+      const variants = [
+        { id: q.id * 10 + 1, lead: `【別ケース A】別部署の担当者から、次の業務依頼が届きました。条件を整理して、最適な数式を選んでください。\n` },
+        { id: q.id * 10 + 2, lead: `【別ケース B】あなたは業務改善を担当しています。次の処理をExcelで実現する場合、どの数式を使うべきでしょうか。\n` },
+        { id: q.id * 10 + 3, lead: `【別ケース C】実務で同じ処理を任されました。表の構成と条件を確認し、最も適切な数式を判断してください。\n` }
+      ];
+      return variants.map(function (v) {
+        return Object.assign({}, q, { id: v.id, baseId: q.id, scenario: v.lead + q.scenario });
+      });
+    });
+
+    function chooseQuestionVariants(baseQuestions) {
+      return shuffleArray(baseQuestions.map(function (base) {
+        const choices = QUESTION_BANK.filter(function (q) { return q.baseId === base.id; });
+        return choices[Math.floor(Math.random() * choices.length)];
+      }));
+    }
+
+    /* =========================================================================
+       3. APP STATE & PERSISTENCE (notebookAppApi)
+    ========================================================================= */
+    const CATEGORY_ORDER = [`検索・参照`, `論理・分岐`, `条件付き集計`, `日付・財務`, `動的配列`];
+
+    let appState = {
+      masteryByFunction: {}, // { XLOOKUP: 'mastered' | 'review', ... }
+      missedQuestionIds: [],
+      bestAccuracy: null,
+      totalAnswered: 0,
+      sessionsCompleted: 0
+    };
+
+    let selectedPracticeCat = `検索・参照`;
+    let selectedRefCat = `すべて`;
+    let selectedRefFn = `XLOOKUP`;
+
+    // Active quiz session state
+    let quizSession = {
+      mode: `all`,
+      modeLabel: `全29問 フル演習`,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      answeredCurrent: false,
+      records: [] // { questionId, category, targetFn, chosenIndex, correctIndex, isCorrect }
+    };
+
+    let confettiAnimId = null;
+    let scoreCounterAnimId = null;
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              masteryByFunction: saved.masteryByFunction || {},
+              missedQuestionIds: Array.isArray(saved.missedQuestionIds) ? saved.missedQuestionIds : [],
+              bestAccuracy: typeof saved.bestAccuracy === `number` ? saved.bestAccuracy : null,
+              totalAnswered: typeof saved.totalAnswered === `number` ? saved.totalAnswered : 0,
+              sessionsCompleted: typeof saved.sessionsCompleted === `number` ? saved.sessionsCompleted : 0
+            };
+          }
+        }
+      } catch (err) {
+        // Safe fallback if shim is absent in static test environments
+      }
+
+      renderHomeStats();
+      renderFunctionMatrix();
+      showFunctionDetail(selectedRefFn);
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {
+        // Ignore in non-host environments
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore persistence errors safely
+      }
+    }
+
+    /* =========================================================================
+       4. VIEW SWITCHING & HOME SCREEN LOGIC
+    ========================================================================= */
+    function switchView(viewId) {
+      const views = document.querySelectorAll(`.view-section`);
+      views.forEach(function (v) {
+        v.classList.remove(`active`);
+      });
+      const target = document.getElementById(viewId);
+      if (target) {
+        target.classList.add(`active`);
+        window.scrollTo({ top: 0, behavior: `smooth` });
+      }
+    }
+
+    function renderHomeStats() {
+      const masteredCount = FUNCTIONS_DB.filter(function (f) {
+        return appState.masteryByFunction[f.name] === `mastered`;
+      }).length;
+      const reviewCount = FUNCTIONS_DB.filter(function (f) {
+        return appState.masteryByFunction[f.name] === `review`;
+      }).length;
+
+      const elMastered = document.getElementById(`stat-mastered`);
+      const elMasteredSub = document.getElementById(`stat-mastered-sub`);
+      const elBestAcc = document.getElementById(`stat-best-acc`);
+      const elSessionsSub = document.getElementById(`stat-sessions-sub`);
+      const elTotalAnswered = document.getElementById(`stat-total-answered`);
+      const btnRetryMissed = document.getElementById(`btn-retry-missed-home`);
+      const elMissedCountHome = document.getElementById(`missed-count-home`);
+
+      if (elMastered) elMastered.textContent = `${masteredCount} / ${FUNCTIONS_DB.length}`;
+      if (elMasteredSub) {
+        elMasteredSub.textContent = reviewCount > 0 ? `要復習 ${reviewCount}関数` : (masteredCount > 0 ? `順調に習得中` : `初回演習から記録されます`);
+      }
+      if (elBestAcc) elBestAcc.textContent = appState.bestAccuracy !== null ? `${appState.bestAccuracy}%` : `--%`;
+      if (elSessionsSub) elSessionsSub.textContent = `累計演習 ${appState.sessionsCompleted}回`;
+      if (elTotalAnswered) elTotalAnswered.textContent = `${appState.totalAnswered}問`;
+
+      if (btnRetryMissed && elMissedCountHome) {
+        if (appState.missedQuestionIds.length > 0) {
+          btnRetryMissed.style.display = `inline-flex`;
+          elMissedCountHome.textContent = String(appState.missedQuestionIds.length);
+        } else {
+          btnRetryMissed.style.display = `none`;
+        }
+      }
+    }
+
+    function selectPracticeCategory(cat, btnEl) {
+      selectedPracticeCat = cat;
+      const parent = btnEl ? btnEl.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll(`.cat-chip`).forEach(function (c) {
+          c.classList.remove(`selected`);
+        });
+      }
+      if (btnEl) btnEl.classList.add(`selected`);
+
+      const count = QUESTIONS.filter(function (q) { return q.category === cat; }).length;
+      const countEl = document.getElementById(`selected-cat-count`);
+      if (countEl) countEl.textContent = `${count}問`;
+    }
+
+    function setReferenceCategory(cat, btnEl) {
+      selectedRefCat = cat;
+      const parent = btnEl ? btnEl.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll(`.cat-chip`).forEach(function (c) {
+          c.classList.remove(`selected`);
+        });
+      }
+      if (btnEl) btnEl.classList.add(`selected`);
+      renderFunctionMatrix();
+    }
+
+    function filterReferenceFunctions() {
+      renderFunctionMatrix();
+    }
+
+    function renderFunctionMatrix() {
+      const grid = document.getElementById(`fn-matrix-grid`);
+      const searchInput = document.getElementById(`fn-search-input`);
+      if (!grid) return;
+
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : ``;
+      const filtered = FUNCTIONS_DB.filter(function (fn) {
+        const matchCat = selectedRefCat === `すべて` || fn.category === selectedRefCat;
+        const matchQuery = !query ||
+          fn.name.toLowerCase().includes(query) ||
+          fn.summary.toLowerCase().includes(query) ||
+          fn.tip.toLowerCase().includes(query) ||
+          fn.category.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="glass-subpanel" style="grid-column: 1 / -1;"><p class="label-text" style="margin: 0;">該当する関数が見つかりませんでした。検索条件を変更してください。</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (fn) {
+        const state = appState.masteryByFunction[fn.name] || ``;
+        const dotClass = state === `mastered` ? `mastered` : (state === `review` ? `review` : ``);
+        const activeClass = fn.name === selectedRefFn ? `active` : ``;
+        return `
+          <button type="button" class="fn-chip-btn ${activeClass}" onclick="showFunctionDetail('${fn.name}')">
+            <span class="fn-name">${fn.name}</span>
+            <span class="mastery-dot ${dotClass}" aria-hidden="true"></span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function showFunctionDetail(fnName) {
+      selectedRefFn = fnName;
+      const fn = FUNCTIONS_DB.find(function (f) { return f.name === fnName; });
+      if (!fn) return;
+
+      const elName = document.getElementById(`detail-fn-name`);
+      const elCat = document.getElementById(`detail-fn-cat`);
+      const elSummary = document.getElementById(`detail-fn-summary`);
+      const elSyntax = document.getElementById(`detail-fn-syntax`);
+      const elTip = document.getElementById(`detail-fn-tip`);
+
+      if (elName) elName.textContent = fn.name;
+      if (elCat) elCat.textContent = fn.category;
+      if (elSummary) elSummary.textContent = fn.summary;
+      if (elSyntax) elSyntax.textContent = fn.syntax;
+      if (elTip) elTip.textContent = fn.tip;
+
+      renderFunctionMatrix();
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度クリックで記録を初期化`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `学習記録をリセット`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `学習記録をリセット`;
+      appState = {
+        masteryByFunction: {},
+        missedQuestionIds: [],
+        bestAccuracy: null,
+        totalAnswered: 0,
+        sessionsCompleted: 0
+      };
+      persistState();
+      renderHomeStats();
+      renderFunctionMatrix();
+    }
+
+    /* =========================================================================
+       5. QUIZ ENGINE
+    ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function buildShuffledQuestion(rawQ) {
+      const indexedOptions = rawQ.options.map(function (opt, idx) {
+        return { text: opt, isCorrect: idx === rawQ.correctIndex };
+      });
+      const shuffled = shuffleArray(indexedOptions);
+      const newCorrectIdx = shuffled.findIndex(function (item) { return item.isCorrect; });
+      return {
+        id: rawQ.id,
+        baseId: rawQ.baseId || rawQ.id,
+        category: rawQ.category,
+        targetFn: rawQ.targetFn,
+        hint: rawQ.hint,
+        scenario: rawQ.scenario,
+        tableTitle: rawQ.tableTitle,
+        tableHeaders: rawQ.tableHeaders,
+        tableRows: rawQ.tableRows,
+        targetColIndex: rawQ.targetColIndex,
+        options: shuffled.map(function (item) { return item.text; }),
+        correctIndex: newCorrectIdx,
+        explanation: rawQ.explanation
+      };
+    }
+
+    function startQuiz(mode) {
+      let pool = [];
+      let label = ``;
+
+      if (mode === `all`) {
+        pool = chooseQuestionVariants(QUESTIONS);
+        label = `全29問 フル演習（毎回出題パターン変更）`;
+      } else if (mode === `quick`) {
+        pool = chooseQuestionVariants(shuffleArray(QUESTIONS).slice(0, 10));
+        label = `クイック10問 ランダム`;
+      } else if (mode === `category`) {
+        pool = chooseQuestionVariants(QUESTIONS.filter(function (q) { return q.category === selectedPracticeCat; }));
+        label = `集中演習：${selectedPracticeCat}`;
+      } else if (mode === `missed`) {
+        const missedBaseIds = Array.from(new Set(appState.missedQuestionIds.map(function (id) { return id < 100 ? id : Math.floor(id / 10); })));
+        const missedBases = QUESTIONS.filter(function (q) { return missedBaseIds.includes(q.id); });
+        pool = chooseQuestionVariants(missedBases);
+        if (pool.length === 0) pool = chooseQuestionVariants(QUESTIONS.slice(0, 10));
+        label = `要復習ピンポイント演習`;
+      }
+
+      quizSession = {
+        mode: mode,
+        modeLabel: label,
+        questions: pool.map(buildShuffledQuestion),
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        answeredCurrent: false,
+        records: []
+      };
+
+      stopConfetti();
+      switchView(`view-quiz`);
+      renderQuestion();
+    }
+
+    function handleExitQuiz(btn) {
+      if (!btn) return;
+      if (quizSession.records.length > 0 && quizSession.currentIndex < quizSession.questions.length) {
+        if (btn.dataset.armed !== `true`) {
+          btn.dataset.armed = `true`;
+          btn.textContent = `確認：クリックで中断して戻る`;
+          setTimeout(function () {
+            if (btn.dataset.armed === `true`) {
+              btn.dataset.armed = `false`;
+              btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> トップへ戻る`;
+            }
+          }, 3500);
+          return;
+        }
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> トップへ戻る`;
+      }
+      goHome();
+    }
+
+    function goHome() {
+      stopConfetti();
+      renderHomeStats();
+      renderFunctionMatrix();
+      switchView(`view-home`);
+    }
+
+    function toggleHint() {
+      const box = document.getElementById(`quiz-hint-box`);
+      if (!box) return;
+      box.style.display = box.style.display === `none` ? `block` : `none`;
+    }
+
+    function renderQuestion() {
+      const q = quizSession.questions[quizSession.currentIndex];
+      if (!q) return;
+
+      quizSession.answeredCurrent = false;
+      const total = quizSession.questions.length;
+      const num = quizSession.currentIndex + 1;
+      const answeredCount = quizSession.records.length;
+      const pct = Math.round((answeredCount / total) * 100);
+
+      const elModeLabel = document.getElementById(`quiz-mode-label`);
+      const elCatLabel = document.getElementById(`quiz-cat-label`);
+      const elCounter = document.getElementById(`quiz-counter`);
+      const elProgressPct = document.getElementById(`quiz-progress-pct`);
+      const elProgressFill = document.getElementById(`quiz-progress-fill`);
+      const elProgressBar = document.getElementById(`quiz-progressbar`);
+      const elLiveScore = document.getElementById(`quiz-live-score`);
+      const elLiveStreak = document.getElementById(`quiz-live-streak`);
+      const elScenario = document.getElementById(`quiz-scenario`);
+      const elHintBox = document.getElementById(`quiz-hint-box`);
+      const elHintText = document.getElementById(`quiz-hint-text`);
+      const elMockTitle = document.getElementById(`excel-mock-title`);
+      const elMockTable = document.getElementById(`excel-mock-table`);
+      const elOptions = document.getElementById(`quiz-options`);
+      const elExplain = document.getElementById(`quiz-explanation`);
+
+      if (elModeLabel) elModeLabel.textContent = quizSession.modeLabel;
+      if (elCatLabel) elCatLabel.textContent = q.category;
+      if (elCounter) elCounter.textContent = `問題 ${String(num).padStart(2, `0`)} / ${String(total).padStart(2, `0`)}`;
+      if (elProgressPct) elProgressPct.textContent = `${pct}%`;
+      if (elProgressFill) elProgressFill.style.width = `${pct}%`;
+      if (elProgressBar) elProgressBar.setAttribute(`aria-valuenow`, String(pct));
+      if (elLiveScore) elLiveScore.textContent = `正解: ${quizSession.score}`;
+      if (elLiveStreak) elLiveStreak.textContent = `連続: ${quizSession.streak}`;
+      if (elScenario) {
+        const framings = [
+          `【実務チャレンジ】次の業務をExcelで処理します。\n\n${q.scenario}`,
+          `【あなたならどうする？】表の構成と目的を確認して、最適な関数を選んでください。\n\n${q.scenario}`,
+          `【試験対策ミッション】条件を読み取り、最も適切な数式を判断しましょう。\n\n${q.scenario}`
+        ];
+        elScenario.textContent = framings[Math.floor(Math.random() * framings.length)];
+      }
+      if (elHintBox) elHintBox.style.display = `none`;
+      if (elHintText) elHintText.textContent = q.hint;
+      if (elMockTitle) elMockTitle.textContent = q.tableTitle;
+
+      if (elMockTable) {
+        const thead = `<thead><tr>${q.tableHeaders.map(function (h) { return `<th>${h}</th>`; }).join(``)}</tr></thead>`;
+        const tbody = `<tbody>${q.tableRows.map(function (row) {
+          return `<tr>${row.map(function (cell, cIdx) {
+            const cls = cIdx === q.targetColIndex ? `target-cell` : ``;
+            return `<td class="${cls}">${cell}</td>`;
+          }).join(``)}</tr>`;
+        }).join(``)}</tbody>`;
+        elMockTable.innerHTML = thead + tbody;
+      }
+
+      if (elOptions) {
+        elOptions.innerHTML = q.options.map(function (opt, idx) {
+          return `
+            <button type="button" class="option-card" data-idx="${idx}" onclick="selectOption(${idx})">
+              <span class="option-key">${idx + 1}</span>
+              <span class="option-formula">${opt}</span>
+              <span class="option-status-icon" aria-hidden="true"></span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      if (elExplain) {
+        elExplain.classList.remove(`visible`, `is-correct`, `is-wrong`);
+      }
+    }
+
+    function selectOption(chosenIdx) {
+      if (quizSession.answeredCurrent) return;
+      const q = quizSession.questions[quizSession.currentIndex];
+      if (!q) return;
+
+      quizSession.answeredCurrent = true;
+      const isCorrect = chosenIdx === q.correctIndex;
+
+      if (isCorrect) {
+        quizSession.score += 1;
+        quizSession.streak += 1;
+        appState.masteryByFunction[q.targetFn] = `mastered`;
+        appState.missedQuestionIds = appState.missedQuestionIds.filter(function (id) { return id !== q.id; });
+      } else {
+        quizSession.streak = 0;
+        appState.masteryByFunction[q.targetFn] = `review`;
+        if (!appState.missedQuestionIds.includes(q.id)) {
+          appState.missedQuestionIds.push(q.id);
+        }
+      }
+      appState.totalAnswered += 1;
+
+      quizSession.records.push({
+        questionId: q.id,
+        category: q.category,
+        targetFn: q.targetFn,
+        scenario: q.scenario,
+        chosenFormula: q.options[chosenIdx],
+        correctFormula: q.options[q.correctIndex],
+        explanation: q.explanation,
+        isCorrect: isCorrect
+      });
+
+      persistState();
+
+      // Update live progress bar & score immediately on answer!
+      const total = quizSession.questions.length;
+      const answeredCount = quizSession.records.length;
+      const pct = Math.round((answeredCount / total) * 100);
+      const elProgressPct = document.getElementById(`quiz-progress-pct`);
+      const elProgressFill = document.getElementById(`quiz-progress-fill`);
+      const elProgressBar = document.getElementById(`quiz-progressbar`);
+      const elLiveScore = document.getElementById(`quiz-live-score`);
+      const elLiveStreak = document.getElementById(`quiz-live-streak`);
+
+      if (elProgressPct) elProgressPct.textContent = `${pct}%`;
+      if (elProgressFill) elProgressFill.style.width = `${pct}%`;
+      if (elProgressBar) elProgressBar.setAttribute(`aria-valuenow`, String(pct));
+      if (elLiveScore) elLiveScore.textContent = `正解: ${quizSession.score}`;
+      if (elLiveStreak) elLiveStreak.textContent = `連続: ${quizSession.streak}`;
+
+      // Visual option feedback
+      const optionBtns = document.querySelectorAll(`#quiz-options .option-card`);
+      optionBtns.forEach(function (btn, idx) {
+        btn.disabled = true;
+        const iconSlot = btn.querySelector(`.option-status-icon`);
+        if (idx === q.correctIndex) {
+          btn.classList.add(`correct`);
+          if (iconSlot) {
+            iconSlot.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--tertiary);" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+          }
+        } else if (idx === chosenIdx && !isCorrect) {
+          btn.classList.add(`wrong`);
+          if (iconSlot) {
+            iconSlot.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--error);" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+          }
+        } else {
+          btn.classList.add(`dimmed`);
+        }
+      });
+
+      // Show explanation card
+      const elExplain = document.getElementById(`quiz-explanation`);
+      const elBadge = document.getElementById(`explain-badge`);
+      const elFnTag = document.getElementById(`explain-fn-tag`);
+      const elSubnote = document.getElementById(`explain-subnote`);
+      const elBody = document.getElementById(`explain-body`);
+      const btnNext = document.getElementById(`btn-next-question`);
+
+      if (elBadge) {
+        elBadge.textContent = isCorrect ? `正解！` : `不正解`;
+        elBadge.className = isCorrect ? `pill-badge sage` : `pill-badge coral`;
+      }
+      if (elFnTag) elFnTag.textContent = `重要関数: ${q.targetFn}`;
+      if (elSubnote) elSubnote.textContent = isCorrect ? `習熟度を「習得済み」に更新しました` : `「要復習」として記録しました`;
+      if (elBody) elBody.textContent = q.explanation;
+
+      if (btnNext) {
+        const isLast = quizSession.currentIndex >= quizSession.questions.length - 1;
+        btnNext.innerHTML = isLast
+          ? `結果ダッシュボードを見る <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`
+          : `次の問題へ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+      }
+
+      if (elExplain) {
+        elExplain.classList.remove(`is-correct`, `is-wrong`);
+        elExplain.classList.add(`visible`, isCorrect ? `is-correct` : `is-wrong`);
+      }
+    }
+
+    function nextQuestion() {
+      if (!quizSession.answeredCurrent) return;
+      if (quizSession.currentIndex < quizSession.questions.length - 1) {
+        quizSession.currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    /* Keyboard shortcuts for Quiz */
+    document.addEventListener(`keydown`, function (e) {
+      const quizView = document.getElementById(`view-quiz`);
+      if (!quizView || !quizView.classList.contains(`active`)) return;
+      if (e.key === `1` || e.key === `2` || e.key === `3`) {
+        if (!quizSession.answeredCurrent) {
+          selectOption(Number(e.key) - 1);
+        }
+      } else if (e.key === `Enter` && quizSession.answeredCurrent) {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    /* =========================================================================
+       6. FINAL RESULT DASHBOARD & CELEBRATORY ANIMATIONS
+    ========================================================================= */
+    function finishQuiz() {
+      const total = quizSession.questions.length;
+      const score = quizSession.score;
+      const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+
+      appState.sessionsCompleted += 1;
+      if (appState.bestAccuracy === null || accuracy > appState.bestAccuracy) {
+        appState.bestAccuracy = accuracy;
+      }
+      persistState();
+
+      switchView(`view-result`);
+      renderResultDashboard(score, total, accuracy);
+    }
+
+    function renderResultDashboard(score, total, accuracy) {
+      const elModeBadge = document.getElementById(`result-mode-badge`);
+      const elRankBadge = document.getElementById(`result-rank-badge`);
+      const elScoreTotal = document.getElementById(`result-score-total`);
+      const elVerdict = document.getElementById(`result-verdict-msg`);
+      const elRing = document.getElementById(`result-ring-circle`);
+      const btnRetryMissed = document.getElementById(`btn-retry-missed-result`);
+      const elMissedCount = document.getElementById(`result-missed-count`);
+
+      if (elModeBadge) elModeBadge.textContent = quizSession.modeLabel;
+      if (elScoreTotal) elScoreTotal.textContent = `/ ${total} 問正解`;
+
+      let rankText = ``;
+      let rankClass = `pill-badge sage`;
+      let verdict = ``;
+      if (accuracy >= 90) {
+        rankText = `Sランク · MOS Expert 合格圏内！`;
+        rankClass = `pill-badge sage`;
+        verdict = `素晴らしい成績です！26関数の使い分けや引数順序を極めて正確に理解しています。`;
+      } else if (accuracy >= 75) {
+        rankText = `Aランク · 合格ライン突破！`;
+        rankClass = `pill-badge cyan`;
+        verdict = `高い実践力があります。間違えた数問を復習すれば本試験でも安定した高得点が狙えます。`;
+      } else if (accuracy >= 50) {
+        rankText = `Bランク · 基礎定着中`;
+        rankClass = `pill-badge amber`;
+        verdict = `着実に力がついています。似た関数（例：SUMIFSとCOUNTIFS、SORTとSORTBYなど）の違いを下のレビューで確認しましょう。`;
+      } else {
+        rankText = `Cランク · 要復習`;
+        rankClass = `pill-badge coral`;
+        verdict = `伸びしろ十分です！まずは「間違えた問題だけ再挑戦」から1つずつ構文を定着させていきましょう。`;
+      }
+
+      if (elRankBadge) {
+        elRankBadge.textContent = rankText;
+        elRankBadge.className = rankClass;
+      }
+      if (elVerdict) elVerdict.textContent = verdict;
+
+      const missedInSession = quizSession.records.filter(function (r) { return !r.isCorrect; });
+      if (btnRetryMissed && elMissedCount) {
+        if (missedInSession.length > 0) {
+          btnRetryMissed.style.display = `inline-flex`;
+          elMissedCount.textContent = String(missedInSession.length);
+        } else {
+          btnRetryMissed.style.display = `none`;
+        }
+      }
+
+      // Animate ring stroke
+      if (elRing) {
+        const circumference = 2 * Math.PI * 82; // 515.22
+        elRing.style.strokeDasharray = String(circumference);
+        elRing.style.strokeDashoffset = String(circumference);
+        elRing.style.stroke = accuracy >= 75 ? `var(--tertiary)` : (accuracy >= 50 ? `var(--primary)` : `var(--warning)`);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            elRing.style.strokeDashoffset = String(circumference * (1 - accuracy / 100));
+          });
+        });
+      }
+
+      // Flashy animated score & accuracy counters
+      animateResultCounters(score, accuracy);
+
+      // Category performance breakdown
+      renderCategoryBreakdown();
+
+      // Render review list
+      const reviewChips = document.querySelectorAll(`#view-result .cat-chip`);
+      reviewChips.forEach(function (c, i) {
+        c.classList.toggle(`selected`, i === 0);
+      });
+      renderReviewList(`all`);
+
+      // 正答率50%未満は落ち込む表情と涙のアニメーション、それ以外は紙吹雪。
+      if (accuracy < 50) launchDisappointedAnimation();
+      else launchConfetti(accuracy >= 90 ? 150 : 110);
+    }
+
+    function animateResultCounters(targetScore, targetAccuracy) {
+      if (scoreCounterAnimId) cancelAnimationFrame(scoreCounterAnimId);
+      const elScore = document.getElementById(`result-score-counter`);
+      const elPct = document.getElementById(`result-accuracy-pct`);
+      const prefersReduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+      if (prefersReduced) {
+        if (elScore) elScore.textContent = String(targetScore);
+        if (elPct) elPct.textContent = `${targetAccuracy}%`;
+        return;
+      }
+
+      const duration = 950;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        if (elScore) elScore.textContent = String(Math.round(targetScore * eased));
+        if (elPct) elPct.textContent = `${Math.round(targetAccuracy * eased)}%`;
+        if (progress < 1) {
+          scoreCounterAnimId = requestAnimationFrame(tick);
+        }
+      }
+      scoreCounterAnimId = requestAnimationFrame(tick);
+    }
+
+    function renderCategoryBreakdown() {
+      const container = document.getElementById(`result-breakdown-grid`);
+      if (!container) return;
+
+      const statsByCat = {};
+      CATEGORY_ORDER.forEach(function (cat) {
+        statsByCat[cat] = { total: 0, correct: 0 };
+      });
+      quizSession.records.forEach(function (rec) {
+        if (!statsByCat[rec.category]) statsByCat[rec.category] = { total: 0, correct: 0 };
+        statsByCat[rec.category].total += 1;
+        if (rec.isCorrect) statsByCat[rec.category].correct += 1;
+      });
+
+      const activeCats = CATEGORY_ORDER.filter(function (cat) {
+        return statsByCat[cat].total > 0;
+      });
+
+      container.innerHTML = activeCats.map(function (cat) {
+        const item = statsByCat[cat];
+        const pct = Math.round((item.correct / item.total) * 100);
+        const barCls = pct >= 80 ? `high` : (pct >= 50 ? `mid` : `low`);
+        return `
+          <div class="breakdown-item">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+              <span style="font-weight: 600;">${cat}</span>
+              <span class="mono-code label-text">${item.correct}/${item.total} (${pct}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${barCls}" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function filterReview(filterType, btnEl) {
+      const parent = btnEl ? btnEl.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll(`.cat-chip`).forEach(function (c) {
+          c.classList.remove(`selected`);
+        });
+      }
+      if (btnEl) btnEl.classList.add(`selected`);
+      renderReviewList(filterType);
+    }
+
+    function renderReviewList(filterType) {
+      const list = document.getElementById(`result-review-list`);
+      if (!list) return;
+
+      const items = quizSession.records.filter(function (r) {
+        if (filterType === `wrong`) return !r.isCorrect;
+        if (filterType === `correct`) return r.isCorrect;
+        return true;
+      });
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="glass-subpanel"><p class="label-text" style="margin: 0;">該当する問題はありません。</p></div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(function (rec, idx) {
+        const rowCls = rec.isCorrect ? `correct-row` : `wrong-row`;
+        const badgeCls = rec.isCorrect ? `pill-badge sage` : `pill-badge coral`;
+        const badgeText = rec.isCorrect ? `正解` : `不正解`;
+        return `
+          <article class="review-item ${rowCls}">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+                <span class="${badgeCls}">${badgeText}</span>
+                <span class="mono-code" style="font-weight: 600;">${rec.targetFn}</span>
+                <span class="pill-badge">${rec.category}</span>
+              </div>
+              <span class="mono-code label-text">#${idx + 1}</span>
+            </div>
+            <p style="margin: 0; font-size: 0.95rem;">${rec.scenario}</p>
+            <div style="display: grid; gap: var(--space-xs);">
+              ${!rec.isCorrect ? `<div class="label-text" style="color: var(--error);">あなたの回答: <span class="mono-code">${rec.chosenFormula}</span></div>` : ``}
+              <div class="label-text" style="color: var(--tertiary);">正解の数式: <span class="mono-code">${rec.correctFormula}</span></div>
+            </div>
+            <p class="label-text" style="margin: 0; color: var(--on-surface-variant); line-height: 1.65;">${rec.explanation}</p>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function retryMissedFromResult() {
+      const missedIds = quizSession.records.filter(function (r) { return !r.isCorrect; }).map(function (r) { return r.questionId; });
+      const missedBaseIds = Array.from(new Set(missedIds.map(function (id) { return id < 100 ? id : Math.floor(id / 10); })));
+      const missedBases = QUESTIONS.filter(function (q) { return missedBaseIds.includes(q.id); });
+      const pool = chooseQuestionVariants(missedBases);
+      if (pool.length === 0) return;
+
+      quizSession = {
+        mode: `missed`,
+        modeLabel: `間違えた問題の再挑戦`,
+        questions: pool.map(buildShuffledQuestion),
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        answeredCurrent: false,
+        records: []
+      };
+      stopConfetti();
+      switchView(`view-quiz`);
+      renderQuestion();
+    }
+
+    function retrySameMode() {
+      startQuiz(quizSession.mode || `all`);
+    }
+
+    /* =========================================================================
+       7. CONFETTI PARTICLE ENGINE (READS CSS TOKENS DYNAMICALLY)
+    ========================================================================= */
+    function launchDisappointedAnimation() {
+      const canvas = document.getElementById(`confetti-canvas`);
+      if (!canvas) return;
+      const prefersReduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      if (prefersReduced) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+      stopConfetti();
+      canvas.width = window.innerWidth || 1024;
+      canvas.height = window.innerHeight || 768;
+      const cx = canvas.width / 2, cy = Math.max(170, canvas.height * 0.28);
+      let frame = 0;
+      const tears = Array.from({length: 14}, (_, i) => ({
+        x: cx + (i % 2 ? 1 : -1) * (42 + Math.random() * 62),
+        y: cy + 8 + Math.random() * 80,
+        speed: 1.5 + Math.random() * 2.4,
+        size: 3 + Math.random() * 3,
+        drift: (Math.random() - .5) * .7
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+        const bob = Math.sin(frame / 8) * 3;
+        ctx.save();
+        ctx.translate(cx, cy + bob);
+        ctx.fillStyle = `rgba(25,22,55,.92)`;
+        ctx.strokeStyle = `#aaa4d1`;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = `#e9e5ff`;
+        ctx.beginPath(); ctx.arc(-22, -13, 5, 0, Math.PI*2); ctx.arc(22, -13, 5, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = `#ff8fb5`; ctx.lineWidth = 4; ctx.lineCap = `round`;
+        ctx.beginPath(); ctx.arc(0, 32, 18, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+        ctx.restore();
+        tears.forEach(t => {
+          t.y += t.speed; t.x += t.drift;
+          if (t.y > cy + 115) { t.y = cy - 25 - Math.random()*25; t.x = cx + (Math.random()-.5)*100; }
+          ctx.fillStyle = `rgba(91,190,255,.85)`;
+          ctx.beginPath(); ctx.ellipse(t.x, t.y, t.size*.7, t.size*1.35, 0, 0, Math.PI*2); ctx.fill();
+        });
+        if (frame < 150) confettiAnimId = requestAnimationFrame(draw);
+        else { ctx.clearRect(0,0,canvas.width,canvas.height); confettiAnimId = null; }
+      }
+      confettiAnimId = requestAnimationFrame(draw);
+    }
+
+    function launchConfetti(count) {
+      const canvas = document.getElementById(`confetti-canvas`);
+      if (!canvas) return;
+      const prefersReduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      if (prefersReduced) return;
+
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      stopConfetti();
+      canvas.width = window.innerWidth || 1024;
+      canvas.height = window.innerHeight || 768;
+
+      const rootStyles = getComputedStyle(document.documentElement);
+      const palette = [
+        rootStyles.getPropertyValue(`--data-1`).trim(),
+        rootStyles.getPropertyValue(`--data-2`).trim(),
+        rootStyles.getPropertyValue(`--data-3`).trim(),
+        rootStyles.getPropertyValue(`--data-4`).trim(),
+        rootStyles.getPropertyValue(`--on-surface`).trim()
+      ].filter(Boolean);
+
+      const particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.45,
+          w: 6 + Math.random() * 7,
+          h: 8 + Math.random() * 10,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.8 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          color: palette[i % palette.length],
+          alpha: 0.95
+        });
+      }
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame += 1;
+        let active = 0;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.rot += p.vRot;
+          if (frame > 110) p.alpha = Math.max(0, p.alpha - 0.014);
+
+          if (p.y < canvas.height + 30 && p.alpha > 0.02) {
+            active += 1;
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        }
+
+        if (active > 0 && frame < 220) {
+          confettiAnimId = requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiAnimId = null;
+        }
+      }
+
+      confettiAnimId = requestAnimationFrame(draw);
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById(`confetti-canvas`);
+      if (canvas) {
+        const ctx = canvas.getContext(`2d`);
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+    // Visual theme selector: compact icon-only controls, saved for the next visit.
+    (function () {
+      const buttons = document.querySelectorAll('[data-theme-choice]');
+      function setTheme(theme) {
+        document.body.dataset.theme = theme;
+        buttons.forEach(function (button) {
+          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+        });
+        try { localStorage.setItem('mosQuestTheme', theme); } catch (e) {}
+      }
+      let saved = 'pop';
+      try { saved = localStorage.getItem('mosQuestTheme') || 'pop'; } catch (e) {}
+      if (!['pop','bento'].includes(saved)) saved = 'pop';
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () { setTheme(button.dataset.themeChoice); });
+      });
+      setTheme(saved);
+    })();
+  </script>
+</body>
+</html>
